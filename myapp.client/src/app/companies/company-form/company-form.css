@@ -1,0 +1,40 @@
+.admin {
+  padding: 20px 24px 0;
+  border-top: 1px solid var(--border);
+}
+
+h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.logo-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 24px 24px;
+}
+
+.preview {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  padding: 8px;
+  color: var(--muted);
+  border: 1px dashed #b9c5c0;
+  border-radius: 8px;
+}
+
+.preview img {
+  max-width: 100%;
+  max-height: 102px;
+}
+
+.logo-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}

@@ -1,0 +1,58 @@
+<div class="top">
+  <div>
+    <h1>{{ 'companies' | t }}</h1>
+    <p class="muted">{{ 'companiesHint' | t }}</p>
+  </div>
+  <a class="button primary" routerLink="/companies/new">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+    {{ 'addCompany' | t }}
+  </a>
+</div>
+
+@if (error(); as key) {
+  <p class="error" role="alert">{{ key | t }}</p>
+} @else if (loading()) {
+  <p>{{ 'loading' | t }}</p>
+} @else if (companies().length) {
+  <div class="card table-box">
+    <table>
+      <thead>
+        <tr>
+          <th>{{ 'name' | t }}</th>
+          <th>{{ 'gstNumber' | t }}</th>
+          <th>{{ 'phone' | t }}</th>
+          <th>{{ 'users' | t }}</th>
+          <th>{{ 'status' | t }}</th>
+          <th>{{ 'actions' | t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (company of companies(); track company.id) {
+          <tr>
+            <td class="name">
+              <span class="logo">
+                @if (company.logoUrl; as url) {
+                  <img [src]="url" alt="">
+                }
+              </span>
+              {{ company.name }}
+            </td>
+            <td>{{ company.gstNumber || '-' }}</td>
+            <td>{{ company.phone || '-' }}</td>
+            <td>{{ company.userCount }}</td>
+            <td>
+              <span class="badge" [class.inactive]="!company.isActive">{{ (company.isActive ? 'active' : 'inactive') | t }}</span>
+            </td>
+            <td class="actions">
+              <a class="icon edit" [title]="'edit' | t" [attr.aria-label]="('edit' | t) + ': ' + company.name" [routerLink]="['/companies', company.id, 'edit']">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13 7l4 4" /></svg>
+              </a>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <p class="card empty">{{ 'noCompanies' | t }}</p>
+}

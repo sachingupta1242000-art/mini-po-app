@@ -1,0 +1,129 @@
+/* Poori app ki common styles. Theme badalna ho to sirf ye colors badlo. */
+:root {
+  --primary: #1f6f54;
+  --primary-dark: #175641;
+  --primary-light: #e3f1eb;
+  --sidebar: #16302b;
+  --accent: #e8b23a;
+  --text: #1c2b27;
+  --muted: #5d6d68;
+  --border: #dbe2de;
+  --page: #f3f5f2;
+  --danger: #b3261e;
+  --danger-light: #fbeae9;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 15px;
+  color: var(--text);
+  background: var(--page);
+}
+
+h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:hover,
+.button:hover {
+  background: var(--page);
+}
+
+.primary {
+  color: #fff;
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.primary:hover {
+  background: var(--primary-dark);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+input:not([type="checkbox"]),
+select {
+  min-height: 40px;
+  padding: 0 12px;
+  font: inherit;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid #b9c5c0;
+  border-radius: 8px;
+}
+
+input:disabled,
+select:disabled {
+  color: var(--muted);
+  background: var(--page);
+}
+
+input::placeholder {
+  color: #6c7b76;
+}
+
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.muted {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.error {
+  color: var(--danger);
+}
+
+/* Line icons: rang text ke rang se aata hai */
+svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

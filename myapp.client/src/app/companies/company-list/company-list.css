@@ -1,0 +1,14 @@
+/* Logo na ho tab bhi jagah rehti hai, taaki saare naam ek line mein dikhein */
+.logo {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 32px;
+  margin-right: 10px;
+  vertical-align: middle;
+}
+
+.logo img {
+  max-width: 48px;
+  max-height: 32px;
+}

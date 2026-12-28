@@ -1,0 +1,21 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# .NET build
+bin/
+obj/
+*.log
+
+# Angular
+node_modules/
+dist/
+.angular/
+
+# Secrets: kabhi GitHub par nahi jaane chahiye
+secrets.json
+.env
+appsettings.Production.json
+*.pubxml
+*.publishsettings

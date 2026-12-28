@@ -1,0 +1,85 @@
+<section class="intro">
+  <strong class="brand">{{ 'appName' | t }}</strong>
+
+  <!-- Purchase order ki drawing, sirf sajawat ke liye -->
+  <svg class="art" viewBox="0 0 420 330" aria-hidden="true">
+    <rect class="paper-back" x="112" y="26" width="220" height="270" rx="10" transform="rotate(7 222 161)" />
+    <rect class="paper" x="92" y="22" width="220" height="280" rx="10" />
+    <rect class="ink" x="112" y="44" width="34" height="34" rx="8" />
+    <path class="mark" d="M121 61l6 6 11-12" />
+    <path class="line strong" d="M160 54h70M160 69h44" />
+    <path class="rule" d="M112 98h180" />
+    <path class="line" d="M112 120h78M262 120h30M112 146h94M254 146h38M112 172h62M266 172h26M112 198h86M258 198h34" />
+    <path class="rule" d="M112 220h180" />
+    <path class="line strong" d="M112 242h40M240 242h52" />
+    <g transform="rotate(-10 304 256)">
+      <circle class="stamp" cx="304" cy="256" r="42" />
+      <circle class="stamp-ring" cx="304" cy="256" r="33" />
+      <path class="stamp-check" d="M288 257l11 11 21-23" />
+    </g>
+  </svg>
+
+  <div class="intro-text">
+    <h2>{{ 'welcomeTitle' | t }}</h2>
+    <p>{{ 'welcomeText' | t }}</p>
+  </div>
+</section>
+
+<section class="side">
+  <app-language-select class="language" />
+
+  <div class="box">
+    @if (auth.serverDown()) {
+      <p class="error" role="alert">{{ 'serverError' | t }}</p>
+      <button class="primary" type="button" [disabled]="busy()" (click)="tryAgain()">
+        {{ (busy() ? 'loading' : 'tryAgain') | t }}
+      </button>
+    } @else {
+      <h1>{{ (auth.setupNeeded() ? 'setupTitle' : 'login') | t }}</h1>
+      <p class="muted">{{ (auth.setupNeeded() ? 'setupHint' : 'loginHint') | t }}</p>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (auth.setupNeeded()) {
+          <label for="fullName">{{ 'fullName' | t }}</label>
+          <div class="input">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="11" r="2" /><path d="M6 16c.5-1.5 5.5-1.5 6 0M15 10h3M15 14h3" /></svg>
+            <input id="fullName" formControlName="fullName" autocomplete="name" maxlength="100">
+          </div>
+        }
+
+        <label for="username">{{ 'username' | t }}</label>
+        <div class="input">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 20c1-4 4-6 8-6s7 2 8 6" /></svg>
+          <input id="username" formControlName="username" autocomplete="username" maxlength="50">
+        </div>
+
+        <label for="password">{{ 'password' | t }}</label>
+        <div class="input">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+          <input id="password" class="with-eye" [type]="showPassword() ? 'text' : 'password'" formControlName="password" maxlength="100"
+            [attr.autocomplete]="auth.setupNeeded() ? 'new-password' : 'current-password'">
+          <button class="eye" type="button" [title]="(showPassword() ? 'hidePassword' : 'showPassword') | t"
+            [attr.aria-label]="(showPassword() ? 'hidePassword' : 'showPassword') | t" (click)="showPassword.set(!showPassword())">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7s-7-2-10-7z" /><circle cx="12" cy="12" r="3" />
+              @if (showPassword()) {
+                <path d="M4 4l16 16" />
+              }
+            </svg>
+          </button>
+        </div>
+        @if (auth.setupNeeded()) {
+          <small>{{ 'passwordHint' | t }}</small>
+        }
+
+        @if (error(); as key) {
+          <p class="error" role="alert">{{ key | t }}</p>
+        }
+
+        <button class="primary submit" type="submit" [disabled]="busy()">
+          {{ (auth.setupNeeded() ? 'setupTitle' : 'login') | t }}
+        </button>
+      </form>
+    }
+  </div>
+</section>

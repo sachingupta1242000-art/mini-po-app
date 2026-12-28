@@ -1,0 +1,62 @@
+<h1>{{ (id ? 'editUser' : 'addUser') | t }}</h1>
+<p class="muted">{{ 'requiredHint' | t }}</p>
+
+@if (error(); as key) {
+  <p class="error" role="alert">{{ key | t }}</p>
+}
+
+@if (ready()) {
+  <form class="card" [formGroup]="form" (ngSubmit)="save()">
+    <div class="fields">
+      <div class="field">
+        <label for="fullName">{{ 'fullName' | t }} *</label>
+        <input id="fullName" formControlName="fullName" maxlength="100" autocomplete="off" [attr.aria-invalid]="invalid('fullName')">
+        @if (invalid('fullName')) {
+          <small class="error">{{ 'requiredError' | t }}</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="username">{{ 'username' | t }} *</label>
+        <input id="username" formControlName="username" maxlength="50" autocomplete="off" [attr.aria-invalid]="invalid('username')">
+        @if (invalid('username')) {
+          <small class="error">{{ 'requiredError' | t }}</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="password">{{ id ? ('newPassword' | t) : ('password' | t) + ' *' }}</label>
+        <input id="password" type="password" formControlName="password" maxlength="100" autocomplete="new-password" [attr.aria-invalid]="invalid('password')">
+        @if (invalid('password')) {
+          <small class="error">{{ 'passwordError' | t }}</small>
+        } @else {
+          <small class="muted">{{ (id ? 'newPasswordHint' : 'passwordHint') | t }}</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="role">{{ 'role' | t }}</label>
+        <select id="role" formControlName="role">
+          <option value="User">{{ 'roleUser' | t }}</option>
+          <option value="Admin">{{ 'roleAdmin' | t }}</option>
+        </select>
+        @if (ownAccount) {
+          <small class="muted">{{ 'ownAccountHint' | t }}</small>
+        }
+      </div>
+    </div>
+
+    @if (id) {
+      <label class="check">
+        <input type="checkbox" formControlName="isActive"> {{ 'activeUser' | t }}
+      </label>
+    }
+
+    <div class="buttons">
+      <button class="primary" type="submit" [disabled]="saving()">{{ (saving() ? 'saving' : 'save') | t }}</button>
+      <a class="button" routerLink="/users">{{ 'cancel' | t }}</a>
+    </div>
+  </form>
+} @else if (!error()) {
+  <p>{{ 'loading' | t }}</p>
+}

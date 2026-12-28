@@ -1,0 +1,47 @@
+<div class="top">
+  <div>
+    <h1>{{ 'users' | t }}</h1>
+    <p class="muted">{{ 'usersHint' | t }}</p>
+  </div>
+  <a class="button primary" routerLink="/users/new">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+    {{ 'addUser' | t }}
+  </a>
+</div>
+
+@if (error(); as key) {
+  <p class="error" role="alert">{{ key | t }}</p>
+} @else if (loading()) {
+  <p>{{ 'loading' | t }}</p>
+} @else {
+  <div class="card table-box">
+    <table>
+      <thead>
+        <tr>
+          <th>{{ 'fullName' | t }}</th>
+          <th>{{ 'username' | t }}</th>
+          <th>{{ 'role' | t }}</th>
+          <th>{{ 'status' | t }}</th>
+          <th>{{ 'actions' | t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of users(); track user.id) {
+          <tr>
+            <td class="name">{{ user.fullName }}</td>
+            <td>{{ user.username }}</td>
+            <td>{{ (user.role === 'Admin' ? 'roleAdmin' : 'roleUser') | t }}</td>
+            <td>
+              <span class="badge" [class.inactive]="!user.isActive">{{ (user.isActive ? 'active' : 'inactive') | t }}</span>
+            </td>
+            <td class="actions">
+              <a class="icon edit" [title]="'edit' | t" [attr.aria-label]="('edit' | t) + ': ' + user.fullName" [routerLink]="['/users', user.id, 'edit']">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13 7l4 4" /></svg>
+              </a>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

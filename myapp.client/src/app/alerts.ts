@@ -1,0 +1,54 @@
+import { Injectable, inject } from '@angular/core';
+import Swal from 'sweetalert2';
+import { TextKey } from './i18n/texts';
+import { Translator } from './i18n/translator';
+
+// Poori app ke SweetAlert messages yahin se aate hain
+@Injectable({ providedIn: 'root' })
+export class Alerts {
+  private readonly translator = inject(Translator);
+
+  // Upar right corner mein chhota message, 2.5 second baad khud band hota hai
+  success(key: TextKey, name = '') {
+    Swal.fire({
+      toast: true,
+      position: 'top-end',
+      icon: 'success',
+      title: this.escape(this.translator.text(key, name)),
+      showConfirmButton: false,
+      timer: 2500,
+      timerProgressBar: true,
+    });
+  }
+
+  error(key: TextKey, name = '') {
+    Swal.fire({
+      icon: 'error',
+      title: this.translator.text('error'),
+      text: this.translator.text(key, name),
+      confirmButtonColor: '#1f6f54',
+    });
+  }
+
+  // User Delete dabaye to true, Cancel kare to false
+  async confirmDelete(name: string) {
+    const result = await Swal.fire({
+      icon: 'warning',
+      title: this.translator.text('confirmTitle'),
+      text: this.translator.text('confirmText', name),
+      showCancelButton: true,
+      confirmButtonText: this.translator.text('delete'),
+      cancelButtonText: this.translator.text('cancel'),
+      confirmButtonColor: '#b3261e',
+      focusCancel: true,
+    });
+    return result.isConfirmed;
+  }
+
+  // SweetAlert title ko HTML maanta hai, isliye naam ko plain text banate hain
+  private escape(text: string) {
+    const box = document.createElement('div');
+    box.textContent = text;
+    return box.innerHTML;
+  }
+}

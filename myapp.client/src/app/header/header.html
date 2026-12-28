@@ -1,0 +1,60 @@
+@if (auth.user()?.logoUrl; as url) {
+  <img class="logo" [src]="url" alt="">
+}
+<strong class="company">{{ auth.user()?.companyName ?? ('roleSuperAdmin' | t) }}</strong>
+
+<app-language-select />
+
+<div class="menu">
+  <button class="bell" type="button" [title]="'notifications' | t" [attr.aria-label]="('notifications' | t) + ' (' + notifications.unread() + ')'"
+    [attr.aria-expanded]="openMenu() === 'bell'" (click)="toggle('bell')">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8zM10 21h4" /></svg>
+    @if (notifications.unread(); as count) {
+      <span class="count">{{ count }}</span>
+    }
+  </button>
+
+  @if (openMenu() === 'bell') {
+    <div class="card panel">
+      <div class="panel-top">
+        <strong>{{ 'notifications' | t }}</strong>
+        @if (notifications.items().length) {
+          <button class="link" type="button" (click)="notifications.clear(); $event.stopPropagation()">{{ 'clearAll' | t }}</button>
+        }
+      </div>
+      <ul>
+        @for (item of notifications.items(); track item.id) {
+          <li>
+            {{ item.key | t: item.name }}
+            <small>{{ item.time | date: 'dd/MM/yyyy HH:mm' }}</small>
+          </li>
+        } @empty {
+          <li class="none">{{ 'noNotifications' | t }}</li>
+        }
+      </ul>
+    </div>
+  }
+</div>
+
+@if (auth.user(); as user) {
+  <div class="menu">
+    <button class="user" type="button" [attr.aria-expanded]="openMenu() === 'user'" (click)="toggle('user')">
+      <span class="avatar" aria-hidden="true">{{ user.fullName.charAt(0).toUpperCase() }}</span>
+      <span class="full-name">{{ user.fullName }}</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
+    </button>
+
+    @if (openMenu() === 'user') {
+      <div class="card panel small">
+        <div class="who">
+          <strong>{{ user.fullName }}</strong>
+          <small>{{ user.username }} ({{ roleTexts[user.role] | t }})</small>
+        </div>
+        <button class="logout" type="button" (click)="logout()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M9 12h10" /></svg>
+          {{ 'logout' | t }}
+        </button>
+      </div>
+    }
+  </div>
+}

@@ -1,0 +1,16 @@
+using System.Security.Claims;
+
+namespace MyApp.Server.Models;
+
+public static class ClaimsPrincipalExtensions
+{
+    public const string CompanyIdClaim = "CompanyId";
+
+    // Login user ki Id cookie se nikalta hai. Login na ho to null.
+    public static int? GetUserId(this ClaimsPrincipal principal) =>
+        int.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
+
+    // Login user ki company. Super Admin ke liye null.
+    public static int? GetCompanyId(this ClaimsPrincipal principal) =>
+        int.TryParse(principal.FindFirstValue(CompanyIdClaim), out var id) ? id : null;
+}

@@ -1,0 +1,87 @@
+# Mini PO App
+
+A multi-tenant web app for managing client companies, their users and their suppliers. It is the base for a purchase order system: items and purchase orders are the next modules.
+
+Built with **Angular 22**, **ASP.NET Core (.NET 10)**, **Entity Framework Core** and **SQL Server**.
+
+## Features
+
+- **Multi-tenant:** one app and one database serve many companies, and each company sees only its own data
+- **Three roles**
+
+  | Role | Access |
+  |---|---|
+  | Super Admin | Adds, edits and deactivates client companies |
+  | Admin | Manages the users and all suppliers of their own company |
+  | User | Manages only the suppliers they added |
+
+- **Suppliers:** list, search, add, edit and delete, with phone, email and GST number validation
+- **Company logo:** upload with preview, resized in the browser before saving
+- **Languages:** English, Hindi and Marathi, switchable at any time
+- **Notifications:** a bell with an unread count for recent actions (stored in the browser)
+- **Responsive layout** for desktop and mobile
+
+## Design decisions
+
+- **Tenant isolation in one place.** An EF Core global query filter in `AppDbContext` limits every supplier query to the logged-in user's company. The company id always comes from the login, never from the request.
+- **HttpOnly cookie instead of a token in `localStorage`.** Angular and the API run on the same site, so JavaScript never needs to read the login cookie.
+- **Login is checked on every request.** Deactivating a user or a company blocks access immediately.
+- **DTOs instead of entities in the API.** Clients can only send and see the fields the API allows.
+- **Logos in their own table.** Loading a company or logging in does not read image data.
+
+## Project structure
+
+```
+MyApp.Server/        ASP.NET Core Web API
+  Controllers/       API endpoints
+  Data/              DbContext and current user
+  Dtos/              Request and response models with validation
+  Models/            Database entities
+  Migrations/        EF Core migrations
+
+myapp.client/        Angular app
+  src/app/auth/        Login, route guards, HTTP interceptor
+  src/app/companies/   Super Admin pages
+  src/app/users/       Company Admin pages
+  src/app/suppliers/   Supplier pages
+  src/app/i18n/        Translations
+```
+
+## Run locally
+
+**You need:** Visual Studio 2026 with the *ASP.NET and web development* workload, Node.js 24 and SQL Server.
+
+1. Clone the repository and install the client packages:
+
+   ```
+   git clone https://github.com/sachingupta1242000-art/mini-po-app.git
+   cd mini-po-app/myapp.client
+   npm install
+   ```
+
+2. Open `MyApp.slnx` in Visual Studio. Right-click **MyApp.Server**, choose **Manage User Secrets** and add your connection string:
+
+   ```json
+   {
+     "ConnectionStrings": {
+       "DefaultConnection": "Server=YOUR_SERVER;Database=MyAppDb;Trusted_Connection=True;TrustServerCertificate=True"
+     }
+   }
+   ```
+
+3. Create the database from the **Package Manager Console**:
+
+   ```
+   Update-Database -Project MyApp.Server -StartupProject MyApp.Server
+   ```
+
+4. Set both projects to **Start** under **Configure Startup Projects**, then press **F5**.
+
+5. On first run, create the Super Admin account. Then add a company, and log in as its Admin.
+
+## Planned
+
+- Items
+- Purchase orders with multiple items and an approval step
+- Dashboard
+- Password reset

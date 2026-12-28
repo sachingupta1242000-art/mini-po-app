@@ -31,13 +31,21 @@ export class Alerts {
   }
 
   // User Delete dabaye to true, Cancel kare to false
-  async confirmDelete(name: string) {
+  confirmDelete(name: string) {
+    return this.confirm('confirmTitle', 'confirmText', 'delete', name);
+  }
+
+  confirmDeactivate(name: string) {
+    return this.confirm('deactivateTitle', 'deactivateText', 'deactivate', name);
+  }
+
+  private async confirm(title: TextKey, text: TextKey, button: TextKey, name: string) {
     const result = await Swal.fire({
       icon: 'warning',
-      title: this.translator.text('confirmTitle'),
-      text: this.translator.text('confirmText', name),
+      title: this.translator.text(title),
+      text: this.translator.text(text, name),
       showCancelButton: true,
-      confirmButtonText: this.translator.text('delete'),
+      confirmButtonText: this.translator.text(button),
       cancelButtonText: this.translator.text('cancel'),
       confirmButtonColor: '#b3261e',
       focusCancel: true,

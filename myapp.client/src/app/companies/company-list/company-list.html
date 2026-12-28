@@ -41,7 +41,11 @@
             <td>{{ company.phone || '-' }}</td>
             <td>{{ company.userCount }}</td>
             <td>
-              <span class="badge" [class.inactive]="!company.isActive">{{ (company.isActive ? 'active' : 'inactive') | t }}</span>
+              <button class="switch" type="button" role="switch" [attr.aria-checked]="company.isActive" [attr.aria-label]="('status' | t) + ': ' + company.name"
+                [disabled]="savingId() === company.id" (click)="toggleActive(company)">
+                <span class="track"></span>
+                {{ (company.isActive ? 'active' : 'inactive') | t }}
+              </button>
             </td>
             <td class="actions">
               <a class="icon edit" [title]="'edit' | t" [attr.aria-label]="('edit' | t) + ': ' + company.name" [routerLink]="['/companies', company.id, 'edit']">

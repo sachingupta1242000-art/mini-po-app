@@ -105,6 +105,11 @@ const en = {
   removeLogo: 'Remove',
   logoHint: 'PNG, JPG or WebP',
   logoError: 'This file could not be read as an image. Choose a PNG, JPG or WebP.',
+  deactivate: 'Deactivate',
+  deactivateTitle: 'Deactivate company?',
+  deactivateText: 'Users of "{name}" will not be able to log in. Its data stays safe.',
+  companyActivated: 'Company "{name}" is now active',
+  companyDeactivated: 'Company "{name}" is now inactive',
 };
 
 export type TextKey = keyof typeof en;
@@ -215,6 +220,11 @@ const hi: Record<TextKey, string> = {
   removeLogo: 'हटाएँ',
   logoHint: 'PNG, JPG या WebP',
   logoError: 'यह फ़ाइल इमेज की तरह नहीं खुली। PNG, JPG या WebP चुनें।',
+  deactivate: 'निष्क्रिय करें',
+  deactivateTitle: 'कंपनी निष्क्रिय करें?',
+  deactivateText: '"{name}" के यूज़र लॉगिन नहीं कर पाएँगे। डेटा सुरक्षित रहेगा।',
+  companyActivated: 'कंपनी "{name}" सक्रिय हो गई',
+  companyDeactivated: 'कंपनी "{name}" निष्क्रिय हो गई',
 };
 
 const mr: Record<TextKey, string> = {
@@ -323,6 +333,11 @@ const mr: Record<TextKey, string> = {
   removeLogo: 'हटवा',
   logoHint: 'PNG, JPG किंवा WebP',
   logoError: 'ही फाइल इमेज म्हणून उघडली नाही. PNG, JPG किंवा WebP निवडा.',
+  deactivate: 'निष्क्रिय करा',
+  deactivateTitle: 'कंपनी निष्क्रिय करायची?',
+  deactivateText: '"{name}" चे युजर लॉगिन करू शकणार नाहीत. डेटा सुरक्षित राहील.',
+  companyActivated: 'कंपनी "{name}" सक्रिय झाली',
+  companyDeactivated: 'कंपनी "{name}" निष्क्रिय झाली',
 };
 
 export const texts = { en, hi, mr };

@@ -12,6 +12,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8z" /><circle cx="7" cy="18" r="2" /><circle cx="17" cy="18" r="2" /></svg>
           {{ 'suppliers' | t }}
         </a>
+        <a routerLink="/items" routerLinkActive="active">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" /></svg>
+          {{ 'items' | t }}
+        </a>
       }
       @if (auth.user()?.role === 'Admin') {
         <a routerLink="/users" routerLinkActive="active">

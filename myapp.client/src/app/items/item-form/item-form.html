@@ -1,0 +1,71 @@
+<h1>{{ (id ? 'editItem' : 'addItem') | t }}</h1>
+<p class="muted">{{ 'requiredHint' | t }}</p>
+
+@if (error(); as key) {
+  <p class="error" role="alert">{{ key | t }}</p>
+}
+
+@if (ready()) {
+  <form class="card" [formGroup]="form" (ngSubmit)="save()">
+    <div class="fields">
+      <div class="field">
+        <label for="code">{{ 'code' | t }} *</label>
+        <input id="code" formControlName="code" maxlength="30" [attr.aria-invalid]="invalid('code')">
+        @if (invalid('code')) {
+          <small class="error">{{ 'requiredError' | t }}</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="name">{{ 'name' | t }} *</label>
+        <input id="name" formControlName="name" maxlength="150" [attr.aria-invalid]="invalid('name')">
+        @if (invalid('name')) {
+          <small class="error">{{ 'requiredError' | t }}</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="unit">{{ 'unit' | t }} *</label>
+        <div class="with-button">
+          <select id="unit" formControlName="unit">
+            @for (unit of units(); track unit) {
+              <option [value]="unit">{{ unit }}</option>
+            }
+          </select>
+          <button type="button" [title]="'addUnit' | t" [attr.aria-label]="'addUnit' | t" (click)="addUnit()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="rate">{{ 'rate' | t }} *</label>
+        <input id="rate" formControlName="rate" type="number" min="0" step="0.01" [attr.aria-invalid]="invalid('rate')">
+        @if (invalid('rate')) {
+          <small class="error">{{ 'rateError' | t }}</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="gstPercent">{{ 'gstPercent' | t }} *</label>
+        <input id="gstPercent" formControlName="gstPercent" type="number" min="0" max="100" step="0.01" [attr.aria-invalid]="invalid('gstPercent')">
+        @if (invalid('gstPercent')) {
+          <small class="error">{{ 'percentError' | t }}</small>
+        }
+      </div>
+    </div>
+
+    <label class="check">
+      <input type="checkbox" formControlName="isActive"> {{ 'activeItem' | t }}
+    </label>
+
+    <div class="buttons">
+      <button class="primary" type="submit" [disabled]="saving()">{{ (saving() ? 'saving' : 'save') | t }}</button>
+      <a class="button" routerLink="/items">{{ 'cancel' | t }}</a>
+    </div>
+  </form>
+} @else if (!error()) {
+  <p>{{ 'loading' | t }}</p>
+} @else {
+  <a class="button" routerLink="/items">{{ 'backToItems' | t }}</a>
+}

@@ -10,6 +10,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, CurrentUser cu
     public DbSet<Company> Companies => Set<Company>();
     public DbSet<CompanyLogo> CompanyLogos => Set<CompanyLogo>();
     public DbSet<Supplier> Suppliers => Set<Supplier>();
+    public DbSet<Item> Items => Set<Item>();
+    public DbSet<Unit> Units => Set<Unit>();
     public DbSet<AppUser> Users => Set<AppUser>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -47,6 +49,30 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, CurrentUser cu
 
             // Ek user ke paas ek naam ka supplier do baar nahi ban sakta
             supplier.HasIndex(s => new { s.OwnerId, s.Name }).IsUnique();
+        });
+
+        modelBuilder.Entity<Item>(item =>
+        {
+            item.HasQueryFilter(i => i.CompanyId == CurrentCompanyId);
+
+            item.HasOne<Company>().WithMany().HasForeignKey(i => i.CompanyId).OnDelete(DeleteBehavior.Restrict);
+            item.Property(i => i.Code).HasMaxLength(30);
+            item.Property(i => i.Name).HasMaxLength(150);
+            item.Property(i => i.Unit).HasMaxLength(10);
+            item.Property(i => i.Rate).HasPrecision(18, 2);
+            item.Property(i => i.GstPercent).HasPrecision(5, 2);
+
+            // Item code company ke andar unique hai. Do companies ek hi code rakh sakti hain.
+            item.HasIndex(i => new { i.CompanyId, i.Code }).IsUnique();
+        });
+
+        modelBuilder.Entity<Unit>(unit =>
+        {
+            unit.HasQueryFilter(u => u.CompanyId == CurrentCompanyId);
+
+            unit.HasOne<Company>().WithMany().HasForeignKey(u => u.CompanyId).OnDelete(DeleteBehavior.Restrict);
+            unit.Property(u => u.Name).HasMaxLength(10);
+            unit.HasIndex(u => new { u.CompanyId, u.Name }).IsUnique();
         });
 
         modelBuilder.Entity<AppUser>(user =>

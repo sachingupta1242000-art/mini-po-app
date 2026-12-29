@@ -50,6 +50,12 @@ tbody tr:last-child td {
   border-bottom: 0;
 }
 
+/* Rate, % jaise numbers right side mein */
+.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .name {
   font-weight: 600;
 }

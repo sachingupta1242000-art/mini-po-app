@@ -1,0 +1,15 @@
+/* Dropdown ke saath + button */
+.with-button {
+  display: flex;
+  gap: 8px;
+}
+
+.with-button select {
+  flex: 1;
+  min-width: 0;
+}
+
+.with-button button {
+  padding: 0 10px;
+  color: var(--primary);
+}

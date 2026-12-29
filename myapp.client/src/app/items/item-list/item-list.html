@@ -1,0 +1,63 @@
+<div class="top">
+  <div>
+    <h1>{{ 'items' | t }}</h1>
+    <p class="muted">{{ 'itemsHint' | t }}</p>
+  </div>
+  <a class="button primary" routerLink="/items/new">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+    {{ 'addItem' | t }}
+  </a>
+</div>
+
+<form class="search" (submit)="$event.preventDefault(); load(searchBox.value)">
+  <input #searchBox type="search" [attr.aria-label]="'itemSearchHint' | t" [placeholder]="'itemSearchHint' | t">
+  <button type="submit">{{ 'search' | t }}</button>
+</form>
+
+@if (error(); as key) {
+  <p class="error" role="alert">{{ key | t }}</p>
+}
+
+@if (loading()) {
+  <p>{{ 'loading' | t }}</p>
+} @else if (items().length) {
+  <div class="card table-box">
+    <table>
+      <thead>
+        <tr>
+          <th>{{ 'code' | t }}</th>
+          <th>{{ 'name' | t }}</th>
+          <th>{{ 'unit' | t }}</th>
+          <th class="number">{{ 'rate' | t }}</th>
+          <th class="number">{{ 'gstPercent' | t }}</th>
+          <th>{{ 'status' | t }}</th>
+          <th>{{ 'actions' | t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of items(); track item.id) {
+          <tr>
+            <td>{{ item.code }}</td>
+            <td class="name">{{ item.name }}</td>
+            <td>{{ item.unit }}</td>
+            <td class="number">{{ item.rate | number: '1.2-2' : 'en-IN' }}</td>
+            <td class="number">{{ item.gstPercent | number: '1.0-2' }}</td>
+            <td>
+              <span class="badge" [class.inactive]="!item.isActive">{{ (item.isActive ? 'active' : 'inactive') | t }}</span>
+            </td>
+            <td class="actions">
+              <a class="icon edit" [title]="'edit' | t" [attr.aria-label]="('edit' | t) + ': ' + item.name" [routerLink]="['/items', item.id, 'edit']">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13 7l4 4" /></svg>
+              </a>
+              <button class="icon delete" type="button" [title]="'delete' | t" [attr.aria-label]="('delete' | t) + ': ' + item.name" (click)="remove(item)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /></svg>
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else if (!error()) {
+  <p class="card empty">{{ 'noItems' | t }}</p>
+}

@@ -4,6 +4,8 @@ import { allow, guestGuard } from './auth/auth';
 import { Login } from './auth/login/login';
 import { CompanyForm } from './companies/company-form/company-form';
 import { CompanyList } from './companies/company-list/company-list';
+import { ItemForm } from './items/item-form/item-form';
+import { ItemList } from './items/item-list/item-list';
 import { SupplierForm } from './suppliers/supplier-form/supplier-form';
 import { SupplierList } from './suppliers/supplier-list/supplier-list';
 import { UserForm } from './users/user-form/user-form';
@@ -19,6 +21,9 @@ const routes: Routes = [
   { path: 'suppliers', component: SupplierList, canActivate: [allow('Admin', 'User')] },
   { path: 'suppliers/new', component: SupplierForm, canActivate: [allow('Admin', 'User')] },
   { path: 'suppliers/:id/edit', component: SupplierForm, canActivate: [allow('Admin', 'User')] },
+  { path: 'items', component: ItemList, canActivate: [allow('Admin', 'User')] },
+  { path: 'items/new', component: ItemForm, canActivate: [allow('Admin', 'User')] },
+  { path: 'items/:id/edit', component: ItemForm, canActivate: [allow('Admin', 'User')] },
   { path: 'users', component: UserList, canActivate: [allow('Admin')] },
   { path: 'users/new', component: UserForm, canActivate: [allow('Admin')] },
   { path: 'users/:id/edit', component: UserForm, canActivate: [allow('Admin')] },

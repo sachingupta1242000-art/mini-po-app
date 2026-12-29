@@ -30,6 +30,22 @@ export class Alerts {
     });
   }
 
+  // Chhota popup jisme user ek text likhta hai. Cancel kare to null.
+  async askText(title: TextKey, hint: TextKey, invalid: TextKey, maxLength: number): Promise<string | null> {
+    const result = await Swal.fire({
+      title: this.translator.text(title),
+      input: 'text',
+      inputPlaceholder: this.translator.text(hint),
+      inputAttributes: { maxlength: String(maxLength), 'aria-label': this.translator.text(title) },
+      inputValidator: (value) => (value.trim() ? null : this.translator.text(invalid)),
+      showCancelButton: true,
+      confirmButtonText: this.translator.text('save'),
+      cancelButtonText: this.translator.text('cancel'),
+      confirmButtonColor: '#1f6f54',
+    });
+    return result.isConfirmed ? result.value.trim() : null;
+  }
+
   // User Delete dabaye to true, Cancel kare to false
   confirmDelete(name: string) {
     return this.confirm('confirmTitle', 'confirmText', 'delete', name);

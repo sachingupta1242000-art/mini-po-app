@@ -1,6 +1,6 @@
 # Mini PO App
 
-A multi-tenant web app for managing client companies, their users and their suppliers. It is the base for a purchase order system: items and purchase orders are the next modules.
+A multi-tenant web app for managing client companies, their users, suppliers and items. It is the base for a purchase order system: purchase orders are the next module.
 
 Built with **Angular 22**, **ASP.NET Core (.NET 10)**, **Entity Framework Core** and **SQL Server**.
 
@@ -12,10 +12,11 @@ Built with **Angular 22**, **ASP.NET Core (.NET 10)**, **Entity Framework Core**
   | Role | Access |
   |---|---|
   | Super Admin | Adds, edits and deactivates client companies |
-  | Admin | Manages the users and all suppliers of their own company |
-  | User | Manages only the suppliers they added |
+  | Admin | Manages the users, items and all suppliers of their own company |
+  | User | Manages the suppliers they added and the company's items |
 
 - **Suppliers:** list, search, add, edit and delete, with phone, email and GST number validation
+- **Item master:** code, name, unit, rate and GST %, shared across the company, with codes unique per company
 - **Company logo:** upload with preview, resized in the browser before saving
 - **Languages:** English, Hindi and Marathi, switchable at any time
 - **Notifications:** a bell with an unread count for recent actions (stored in the browser)
@@ -23,7 +24,7 @@ Built with **Angular 22**, **ASP.NET Core (.NET 10)**, **Entity Framework Core**
 
 ## Design decisions
 
-- **Tenant isolation in one place.** An EF Core global query filter in `AppDbContext` limits every supplier query to the logged-in user's company. The company id always comes from the login, never from the request.
+- **Tenant isolation in one place.** An EF Core global query filter in `AppDbContext` limits every supplier and item query to the logged-in user's company. The company id always comes from the login, never from the request.
 - **HttpOnly cookie instead of a token in `localStorage`.** Angular and the API run on the same site, so JavaScript never needs to read the login cookie.
 - **Login is checked on every request.** Deactivating a user or a company blocks access immediately.
 - **DTOs instead of entities in the API.** Clients can only send and see the fields the API allows.
@@ -44,6 +45,7 @@ myapp.client/        Angular app
   src/app/companies/   Super Admin pages
   src/app/users/       Company Admin pages
   src/app/suppliers/   Supplier pages
+  src/app/items/       Item master pages
   src/app/i18n/        Translations
 ```
 
@@ -81,7 +83,6 @@ myapp.client/        Angular app
 
 ## Planned
 
-- Items
 - Purchase orders with multiple items and an approval step
 - Dashboard
 - Password reset

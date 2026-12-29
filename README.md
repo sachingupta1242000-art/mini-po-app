@@ -1,5 +1,7 @@
 # Mini PO App
 
+[![CI](https://github.com/sachingupta1242000-art/mini-po-app/actions/workflows/ci.yml/badge.svg)](https://github.com/sachingupta1242000-art/mini-po-app/actions/workflows/ci.yml)
+
 A multi-tenant purchase order app. Client companies manage their users, suppliers and items, and send purchase orders through an approval chain.
 
 Built with **Angular 22**, **ASP.NET Core (.NET 10)**, **Entity Framework Core** and **SQL Server**.

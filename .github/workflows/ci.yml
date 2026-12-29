@@ -1,0 +1,51 @@
+# Har push aur pull request par GitHub ye khud chalata hai.
+# Koi bhi step fail ho to GitHub par laal nishaan aata hai.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# Workflow code sirf padh sakta hai, badal nahi sakta
+permissions:
+  contents: read
+
+jobs:
+  angular:
+    name: Angular (test + build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: myapp.client
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: myapp.client/package-lock.json
+
+      # npm ci: package-lock.json mein jo version hain, bilkul wahi install hote hain
+      - run: npm ci
+      - run: npm test -- --watch=false
+      - run: npm run build
+
+  api:
+    name: ASP.NET Core (build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # MyApp.Server ki build Angular project ke packages bhi install karti hai
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - run: dotnet build MyApp.Server/MyApp.Server.csproj --configuration Release

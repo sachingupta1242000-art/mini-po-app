@@ -239,7 +239,6 @@ const en = {
   settingsHint: 'Choose what you want to change',
   settingsAccess: 'Settings access',
   settingsAccessHint: 'Choose which settings each user can open and change. Everyone always has Color theme.',
-  ownAccess: 'You cannot change your own access',
   noUsersYet: 'No users yet. Add one in Users first.',
 };
 
@@ -485,7 +484,6 @@ const hi: Record<TextKey, string> = {
   settingsHint: 'चुनें कि आप क्या बदलना चाहते हैं',
   settingsAccess: 'सेटिंग्स एक्सेस',
   settingsAccessHint: 'तय करें कि हर यूज़र कौन सी सेटिंग खोल और बदल सकता है। रंग थीम सबके पास रहती है।',
-  ownAccess: 'आप अपना एक्सेस नहीं बदल सकते',
   noUsersYet: 'अभी कोई यूज़र नहीं है। पहले यूज़र में एक जोड़ें।',
 };
 
@@ -729,7 +727,6 @@ const mr: Record<TextKey, string> = {
   settingsHint: 'तुम्हाला काय बदलायचे आहे ते निवडा',
   settingsAccess: 'सेटिंग्ज ॲक्सेस',
   settingsAccessHint: 'प्रत्येक युजर कोणती सेटिंग उघडू आणि बदलू शकतो ते ठरवा. रंग थीम सर्वांकडे असते.',
-  ownAccess: 'तुम्ही स्वतःचा ॲक्सेस बदलू शकत नाही',
   noUsersYet: 'अजून एकही युजर नाही. आधी युजरमध्ये एक जोडा.',
 };
 

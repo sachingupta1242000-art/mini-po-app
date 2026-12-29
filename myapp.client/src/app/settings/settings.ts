@@ -14,7 +14,7 @@ interface Tab {
   allowed: (user: SessionUser) => boolean;
 }
 
-// Har tab popup mein khulta hai. Theme sabke liye, baaki tabs Admin baantta hai.
+// Har tab popup mein khulta hai. Theme sabke liye, access wale tabs sirf Admin ke, baaki Admin baantta hai.
 @Component({
   selector: 'app-settings',
   standalone: false,
@@ -43,12 +43,11 @@ export class Settings implements OnInit {
   ];
 
   private readonly auth = inject(Auth);
-  readonly myId = this.auth.user()?.id;
 
   private readonly allTabs: Tab[] = [
     { id: 'theme', hint: 'themeHint', icon: 'M12 3a9 9 0 1 0 0 18c2 0 2-1.5 1.2-2.5S13 16 15 16h2a4 4 0 0 0 4-4c0-5-4-9-9-9zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01', allowed: can.everyone },
     { id: 'userAccess', hint: 'userAccessHint', icon: 'M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 20c.5-3.5 3-5.5 7-5.5M14 17.5l2.5 2.5 5-5.5', allowed: can.manageAccess },
-    { id: 'settingsAccess', hint: 'settingsAccessHint', icon: 'M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM11 12l9-9M16 7l3 3', allowed: can.shareSettings },
+    { id: 'settingsAccess', hint: 'settingsAccessHint', icon: 'M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM11 12l9-9M16 7l3 3', allowed: can.manageAccess },
     { id: 'approvalChain', hint: 'approvalChainHint', icon: 'M4 5h6v5H4zM14 14h6v5h-6zM10 7.5h7V14M4 16.5l2 2 4-4', allowed: can.manageApprovals },
     { id: 'orderSeries', hint: 'orderSeriesHint', icon: 'M9 4L7 20M17 4l-2 16M4 9h16M3.5 15h16', allowed: can.manageSeries },
   ];
@@ -61,7 +60,6 @@ export class Settings implements OnInit {
   readonly openTab = signal<Tab | null>(null);
 
   readonly settingsColumns: { field: keyof SettingsAccess; text: TextKey }[] = [
-    { field: 'canManageAccess', text: 'userAccess' },
     { field: 'canManageApprovals', text: 'approvalChain' },
     { field: 'canManageSeries', text: 'orderSeries' },
   ];
@@ -131,8 +129,8 @@ export class Settings implements OnInit {
   }
 
   toggleSetting(user: UserAccessRow, field: keyof SettingsAccess) {
-    const { canManageAccess, canManageApprovals, canManageSeries } = user;
-    const access: SettingsAccess = { canManageAccess, canManageApprovals, canManageSeries, [field]: !user[field] };
+    const { canManageApprovals, canManageSeries } = user;
+    const access: SettingsAccess = { canManageApprovals, canManageSeries, [field]: !user[field] };
     this.save(user, access, this.accessService.updateSettings(user.id, access));
   }
 

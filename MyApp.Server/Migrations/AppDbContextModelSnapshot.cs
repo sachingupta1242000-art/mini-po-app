@@ -30,9 +30,6 @@ namespace MyApp.Server.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<bool>("CanManageAccess")
-                        .HasColumnType("bit");
-
                     b.Property<bool>("CanManageApprovals")
                         .HasColumnType("bit");
 

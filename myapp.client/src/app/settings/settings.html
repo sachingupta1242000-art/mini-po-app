@@ -70,9 +70,6 @@
                         <td>{{ 'fullAccess' | t }}</td>
                         <td>{{ 'fullAccess' | t }}</td>
                         <td>{{ 'fullAccess' | t }}</td>
-                      } @else if (user.id === myId) {
-                        <td>{{ 'roleUser' | t }}</td>
-                        <td colspan="3" class="muted-cell">{{ 'ownAccess' | t }}</td>
                       } @else {
                         <td>{{ 'roleUser' | t }}</td>
                         <td>
@@ -140,7 +137,7 @@
                   }
                   @if (!hasNormalUsers()) {
                     <tr>
-                      <td colspan="4" class="muted-cell">{{ 'noUsersYet' | t }}</td>
+                      <td colspan="3" class="muted-cell">{{ 'noUsersYet' | t }}</td>
                     </tr>
                   }
                 </tbody>

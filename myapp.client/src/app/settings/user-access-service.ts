@@ -11,7 +11,6 @@ export interface UserAccess {
 
 // User ko Settings ke kaun se tabs milenge
 export interface SettingsAccess {
-  canManageAccess: boolean;
   canManageApprovals: boolean;
   canManageSeries: boolean;
 }

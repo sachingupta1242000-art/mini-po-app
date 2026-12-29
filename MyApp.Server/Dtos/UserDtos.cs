@@ -45,14 +45,12 @@ public record UserAccessRowDto(
     SupplierAccess SupplierAccess,
     bool CanUseItems,
     PurchaseOrderAccess PurchaseOrderAccess,
-    bool CanManageAccess,
     bool CanManageApprovals,
     bool CanManageSeries);
 
 // User ko Settings page ke kaun se tabs milenge
 public class SettingsAccessDto
 {
-    public bool CanManageAccess { get; set; }
     public bool CanManageApprovals { get; set; }
     public bool CanManageSeries { get; set; }
 }

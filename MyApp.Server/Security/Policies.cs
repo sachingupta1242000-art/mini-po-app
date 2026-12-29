@@ -10,7 +10,6 @@ public static class Policies
     public const string PurchaseOrders = "PurchaseOrders";
 
     // Settings page ke tabs
-    public const string ManageAccess = "ManageAccess";
     public const string ManageApprovals = "ManageApprovals";
     public const string ManageSeries = "ManageSeries";
 }

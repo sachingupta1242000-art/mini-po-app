@@ -28,7 +28,6 @@ export interface SessionUser {
   purchaseOrderAccess: DataAccess;
   isApprover: boolean;
   pendingApprovals: number;
-  canManageAccess: boolean;
   canManageApprovals: boolean;
   canManageSeries: boolean;
   theme: string | null;
@@ -47,10 +46,9 @@ export const can = {
   orders: (user: SessionUser) => user.purchaseOrderAccess !== 'None' || user.isApprover,
   users: (user: SessionUser) => user.role === 'Admin',
   // Settings page ke tabs
-  manageAccess: (user: SessionUser) => user.canManageAccess,
+  manageAccess: (user: SessionUser) => user.role === 'Admin',
   manageApprovals: (user: SessionUser) => user.canManageApprovals,
   manageSeries: (user: SessionUser) => user.canManageSeries,
-  shareSettings: (user: SessionUser) => user.role === 'Admin',
   everyone: () => true,
 };
 

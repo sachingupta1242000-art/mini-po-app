@@ -4,12 +4,11 @@ using Microsoft.EntityFrameworkCore;
 using MyApp.Server.Data;
 using MyApp.Server.Dtos;
 using MyApp.Server.Models;
-using MyApp.Server.Security;
 
 namespace MyApp.Server.Controllers;
 
-// Settings page: kis user ko kya dikhega, aur Settings ke kaun se tabs milenge
-[Authorize(Policy = Policies.ManageAccess)]
+// Settings page: kis user ko kya dikhega, aur Settings ke kaun se tabs milenge. Sirf Admin ke liye.
+[Authorize(Roles = Roles.Admin)]
 [ApiController]
 [Route("api/user-access")]
 public class UserAccessController(AppDbContext db) : ControllerBase
@@ -30,16 +29,13 @@ public class UserAccessController(AppDbContext db) : ControllerBase
             .OrderBy(u => u.FullName)
             .Select(u => new UserAccessRowDto(
                 u.Id, u.FullName, u.Role, u.SupplierAccess, u.CanUseItems, u.PurchaseOrderAccess,
-                u.CanManageAccess, u.CanManageApprovals, u.CanManageSeries))
+                u.CanManageApprovals, u.CanManageSeries))
             .ToListAsync();
 
     // PUT api/user-access/5 : menu aur data ka access
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, UserAccessDto dto)
     {
-        // Jise ye tab mila hai wo khud ka access nahi badha sakta
-        if (id == User.GetUserId()) return BadRequest();
-
         var user = await FindUser(id);
         if (user is null) return NotFound();
 
@@ -51,15 +47,13 @@ public class UserAccessController(AppDbContext db) : ControllerBase
         return NoContent();
     }
 
-    // PUT api/user-access/5/settings : Settings ke tabs baantna sirf Admin ka kaam hai
-    [Authorize(Roles = Roles.Admin)]
+    // PUT api/user-access/5/settings : Settings ke tabs
     [HttpPut("{id:int}/settings")]
     public async Task<IActionResult> UpdateSettings(int id, SettingsAccessDto dto)
     {
         var user = await FindUser(id);
         if (user is null) return NotFound();
 
-        user.CanManageAccess = dto.CanManageAccess;
         user.CanManageApprovals = dto.CanManageApprovals;
         user.CanManageSeries = dto.CanManageSeries;
         await db.SaveChangesAsync();

@@ -18,7 +18,6 @@ public record SessionDto(
     PurchaseOrderAccess PurchaseOrderAccess,
     bool IsApprover,
     int PendingApprovals,
-    bool CanManageAccess,
     bool CanManageApprovals,
     bool CanManageSeries,
     string? Theme);

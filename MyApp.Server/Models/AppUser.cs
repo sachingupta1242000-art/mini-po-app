@@ -21,7 +21,6 @@ public class AppUser
     public PurchaseOrderAccess PurchaseOrderAccess { get; set; }
 
     // Settings page ke kaun se tabs mile hain. Sirf Admin de sakta hai.
-    public bool CanManageAccess { get; set; }
     public bool CanManageApprovals { get; set; }
     public bool CanManageSeries { get; set; }
 

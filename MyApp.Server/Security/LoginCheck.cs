@@ -25,7 +25,7 @@ public static class LoginCheck
             .Select(u => new
             {
                 u.SupplierAccess, u.CanUseItems, u.PurchaseOrderAccess,
-                u.CanManageAccess, u.CanManageApprovals, u.CanManageSeries
+                u.CanManageApprovals, u.CanManageSeries
             })
             .FirstOrDefaultAsync();
 
@@ -40,7 +40,6 @@ public static class LoginCheck
         SetClaim(identity, ClaimsPrincipalExtensions.SupplierAccessClaim, SuppliersFor(role, user.SupplierAccess).ToString());
         SetClaim(identity, ClaimsPrincipalExtensions.ItemsClaim, IsAllowed(role, user.CanUseItems).ToString());
         SetClaim(identity, ClaimsPrincipalExtensions.PurchaseOrderAccessClaim, PurchaseOrdersFor(role, user.PurchaseOrderAccess).ToString());
-        SetClaim(identity, ClaimsPrincipalExtensions.ManageAccessClaim, IsAllowed(role, user.CanManageAccess).ToString());
         SetClaim(identity, ClaimsPrincipalExtensions.ManageApprovalsClaim, IsAllowed(role, user.CanManageApprovals).ToString());
         SetClaim(identity, ClaimsPrincipalExtensions.ManageSeriesClaim, IsAllowed(role, user.CanManageSeries).ToString());
     }

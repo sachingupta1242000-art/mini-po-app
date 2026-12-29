@@ -21,7 +21,7 @@ Built with **Angular 22**, **ASP.NET Core (.NET 10)**, **Entity Framework Core**
 - **PO number series:** each company sets its own prefix, suffix, digits and next number, for example `ABC/PO/001/26-27`
 - **Item master:** code, name, unit, rate and GST %, shared across the company, with codes unique per company
 - **User access settings:** the Admin decides per user who can open Suppliers, Items and Purchase orders, and whether a user sees only their own records or all of them
-- **Settings access:** the Admin can hand single settings (user access, approval chain, PO number series) to a user. Only the Admin can grant them, and nobody can raise their own access
+- **Settings access:** the Admin can hand the approval chain and PO number series settings to a user. User access and settings access always stay with the Admin
 - **Color themes:** five themes, saved per user
 - **Company logo:** upload with preview, resized in the browser before saving
 - **Languages:** English, Hindi and Marathi, switchable at any time

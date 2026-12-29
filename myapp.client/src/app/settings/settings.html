@@ -59,6 +59,7 @@
                     <th>{{ 'suppliers' | t }}</th>
                     <th>{{ 'items' | t }}</th>
                     <th>{{ 'purchaseOrders' | t }}</th>
+                    <th>{{ 'notifications' | t }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -70,6 +71,7 @@
                         <td>{{ 'fullAccess' | t }}</td>
                         <td>{{ 'fullAccess' | t }}</td>
                         <td>{{ 'fullAccess' | t }}</td>
+                        <td>{{ 'allowed' | t }}</td>
                       } @else {
                         <td>{{ 'roleUser' | t }}</td>
                         <td>
@@ -81,7 +83,7 @@
                         </td>
                         <td>
                           <button class="switch" type="button" role="switch" [attr.aria-checked]="user.canUseItems" [attr.aria-label]="('items' | t) + ': ' + user.fullName"
-                            [disabled]="savingId() === user.id" (click)="toggleItems(user)">
+                            [disabled]="savingId() === user.id" (click)="toggleAccess(user, 'canUseItems')">
                             <span class="track"></span>
                             {{ (user.canUseItems ? 'allowed' : 'accessNone') | t }}
                           </button>
@@ -92,6 +94,13 @@
                               <option [value]="option.value" [selected]="option.value === user.purchaseOrderAccess">{{ option.text | t }}</option>
                             }
                           </select>
+                        </td>
+                        <td>
+                          <button class="switch" type="button" role="switch" [attr.aria-checked]="user.receivesNotifications" [attr.aria-label]="('notifications' | t) + ': ' + user.fullName"
+                            [disabled]="savingId() === user.id" (click)="toggleAccess(user, 'receivesNotifications')">
+                            <span class="track"></span>
+                            {{ (user.receivesNotifications ? 'allowed' : 'notAllowed') | t }}
+                          </button>
                         </td>
                       }
                     </tr>

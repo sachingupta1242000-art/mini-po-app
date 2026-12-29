@@ -20,6 +20,9 @@ public class AppUser
     public bool CanUseItems { get; set; } = true;
     public PurchaseOrderAccess PurchaseOrderAccess { get; set; }
 
+    // Bell sirf unhe milti hai jinhe Admin chune. Admin ko hamesha.
+    public bool ReceivesNotifications { get; set; }
+
     // Settings page ke kaun se tabs mile hain. Sirf Admin de sakta hai.
     public bool CanManageApprovals { get; set; }
     public bool CanManageSeries { get; set; }

@@ -67,14 +67,17 @@ export class NotificationTemplates implements OnInit {
   insert(name: string) {
     const input = document.getElementById(this.selected()) as HTMLInputElement;
     const { value, selectionStart, selectionEnd, maxLength } = input;
-    const word = `{${name}}`;
-    const start = selectionStart ?? value.length;
-    const text = value.slice(0, start) + word + value.slice(selectionEnd ?? start);
+    const before = value.slice(0, selectionStart ?? value.length);
+    const after = value.slice(selectionEnd ?? value.length);
+    // Do shabd aapas mein na chipkein, isliye zaroorat ho to space bhi jodte hain
+    const word = (/[^\s(]$/.test(before) ? ' ' : '') + `{${name}}` + (/^[^\s.,:;)]/.test(after) ? ' ' : '');
+    const text = before + word + after;
     if (text.length > maxLength) return;
 
     this.form.controls[this.selected()].setValue(text);
     input.focus();
-    input.setSelectionRange(start + word.length, start + word.length);
+    const cursor = before.length + word.length;
+    input.setSelectionRange(cursor, cursor);
   }
 
   save() {

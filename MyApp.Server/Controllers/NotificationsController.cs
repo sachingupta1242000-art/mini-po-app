@@ -28,6 +28,10 @@ public class NotificationsController(AppDbContext db) : ControllerBase
     [HttpGet]
     public async Task<NotificationListDto> GetLatest()
     {
+        // Admin ne is user ki bell band rakhi hai
+        if (!User.HasClaim(ClaimsPrincipalExtensions.ReceivesNotificationsClaim, bool.TrueString))
+            return new NotificationListDto(0, []);
+
         // Access wapas le liya gaya ho to purani notification se bhi PO na dikhe
         var visibleIds = db.VisibleOrders(User).Select(p => p.Id);
         var mine = MyNotifications.Where(n => visibleIds.Contains(n.PurchaseOrderId));

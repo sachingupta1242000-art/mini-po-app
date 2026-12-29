@@ -137,6 +137,7 @@ public class AuthController(AppDbContext db, IPasswordHasher<AppUser> hasher) : 
             LoginCheck.PurchaseOrdersFor(user.Role, user.PurchaseOrderAccess),
             isApprover,
             pending,
+            LoginCheck.IsAllowed(user.Role, user.ReceivesNotifications),
             LoginCheck.IsAllowed(user.Role, user.CanManageApprovals),
             LoginCheck.IsAllowed(user.Role, user.CanManageSeries),
             LoginCheck.IsAllowed(user.Role, user.CanManageNotifications),

@@ -33,19 +33,20 @@ public class OrderNotifications(AppDbContext db)
         }
     }
 
-    // Submitted: sirf wo approver jiski baari hai.
+    // Sirf Admin, aur wo users jinki bell Admin ne on ki hai. Unme se:
+    // Submitted: wo approver jiski baari hai.
     // Baaki: PO banane wala, Admin, aur jinhe saare PO dikhte hain.
-    private async Task<List<int>> Recipients(PurchaseOrder order, NotificationEvent type, int actorId)
+    private Task<List<int>> Recipients(PurchaseOrder order, NotificationEvent type, int actorId)
     {
-        if (type == NotificationEvent.Submitted) return [order.CurrentApproverId!.Value];
+        var allowed = db.Users.Where(u =>
+            u.CompanyId == order.CompanyId && u.IsActive && (u.Role == Roles.Admin || u.ReceivesNotifications));
 
-        var ids = await db.Users
-            .Where(u => u.CompanyId == order.CompanyId && u.IsActive &&
-                        (u.Id == order.OwnerId || u.Id == actorId || u.Role == Roles.Admin ||
-                         u.PurchaseOrderAccess == PurchaseOrderAccess.All))
-            .Select(u => u.Id)
-            .ToListAsync();
-        return ids;
+        var chosen = type == NotificationEvent.Submitted
+            ? allowed.Where(u => u.Id == order.CurrentApproverId)
+            : allowed.Where(u => u.Id == order.OwnerId || u.Id == actorId || u.Role == Roles.Admin ||
+                                 u.PurchaseOrderAccess == PurchaseOrderAccess.All);
+
+        return chosen.Select(u => u.Id).ToListAsync();
     }
 
     private async Task<string?> BuildMessage(PurchaseOrder order, NotificationEvent type, int actorId, string? reason)

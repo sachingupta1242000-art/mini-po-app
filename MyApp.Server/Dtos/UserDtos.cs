@@ -35,6 +35,8 @@ public class UserAccessDto
 
     [EnumDataType(typeof(PurchaseOrderAccess))]
     public PurchaseOrderAccess PurchaseOrderAccess { get; set; }
+
+    public bool ReceivesNotifications { get; set; }
 }
 
 // Settings page ki table ki ek row
@@ -45,6 +47,7 @@ public record UserAccessRowDto(
     SupplierAccess SupplierAccess,
     bool CanUseItems,
     PurchaseOrderAccess PurchaseOrderAccess,
+    bool ReceivesNotifications,
     bool CanManageApprovals,
     bool CanManageSeries,
     bool CanManageNotifications);

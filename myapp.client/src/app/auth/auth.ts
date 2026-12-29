@@ -28,6 +28,7 @@ export interface SessionUser {
   purchaseOrderAccess: DataAccess;
   isApprover: boolean;
   pendingApprovals: number;
+  receivesNotifications: boolean;
   canManageApprovals: boolean;
   canManageSeries: boolean;
   canManageNotifications: boolean;
@@ -51,8 +52,8 @@ export const can = {
   manageApprovals: (user: SessionUser) => user.canManageApprovals,
   manageSeries: (user: SessionUser) => user.canManageSeries,
   manageNotifications: (user: SessionUser) => user.canManageNotifications,
-  // PO ki notifications company ke logon ke liye hain
-  notifications: (user: SessionUser) => user.role !== 'SuperAdmin',
+  // Bell sirf Admin aur uske chune hue users ko
+  notifications: (user: SessionUser) => user.receivesNotifications,
   everyone: () => true,
 };
 

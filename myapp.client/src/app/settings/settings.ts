@@ -126,8 +126,8 @@ export class Settings implements OnInit {
     this.saveAccess(user, { [field]: select.value as DataAccess }, () => (select.value = user[field]));
   }
 
-  toggleItems(user: UserAccessRow) {
-    this.saveAccess(user, { canUseItems: !user.canUseItems });
+  toggleAccess(user: UserAccessRow, field: 'canUseItems' | 'receivesNotifications') {
+    this.saveAccess(user, { [field]: !user[field] });
   }
 
   toggleSetting(user: UserAccessRow, field: keyof SettingsAccess) {
@@ -137,8 +137,8 @@ export class Settings implements OnInit {
   }
 
   private saveAccess(user: UserAccessRow, change: Partial<UserAccess>, undo?: () => void) {
-    const { supplierAccess, canUseItems, purchaseOrderAccess } = user;
-    const access: UserAccess = { supplierAccess, canUseItems, purchaseOrderAccess, ...change };
+    const { supplierAccess, canUseItems, purchaseOrderAccess, receivesNotifications } = user;
+    const access: UserAccess = { supplierAccess, canUseItems, purchaseOrderAccess, receivesNotifications, ...change };
     this.save(user, access, this.accessService.update(user.id, access), undo);
   }
 

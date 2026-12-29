@@ -18,6 +18,7 @@ public record SessionDto(
     PurchaseOrderAccess PurchaseOrderAccess,
     bool IsApprover,
     int PendingApprovals,
+    bool ReceivesNotifications,
     bool CanManageApprovals,
     bool CanManageSeries,
     bool CanManageNotifications,

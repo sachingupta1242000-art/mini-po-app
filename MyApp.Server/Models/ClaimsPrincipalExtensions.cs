@@ -8,6 +8,7 @@ public static class ClaimsPrincipalExtensions
     public const string SupplierAccessClaim = "SupplierAccess";
     public const string ItemsClaim = "CanUseItems";
     public const string PurchaseOrderAccessClaim = "PurchaseOrderAccess";
+    public const string ReceivesNotificationsClaim = "ReceivesNotifications";
     public const string ManageApprovalsClaim = "CanManageApprovals";
     public const string ManageSeriesClaim = "CanManageSeries";
     public const string ManageNotificationsClaim = "CanManageNotifications";

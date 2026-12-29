@@ -258,6 +258,7 @@ const en = {
   templateError: 'Only the words in the buttons above can be used inside { }.',
   templatesSaved: 'Notification templates updated',
   templatesError: 'The notification templates could not be saved.',
+  notAllowed: 'Off',
 };
 
 export type TextKey = keyof typeof en;
@@ -521,6 +522,7 @@ const hi: Record<TextKey, string> = {
   templateError: '{ } के अंदर सिर्फ़ ऊपर के बटन वाले शब्द चलेंगे।',
   templatesSaved: 'नोटिफ़िकेशन टेम्पलेट अपडेट हुए',
   templatesError: 'नोटिफ़िकेशन टेम्पलेट सेव नहीं हो सके।',
+  notAllowed: 'बंद',
 };
 
 const mr: Record<TextKey, string> = {
@@ -782,6 +784,7 @@ const mr: Record<TextKey, string> = {
   templateError: '{ } मध्ये फक्त वरच्या बटणांतील शब्द चालतील.',
   templatesSaved: 'नोटिफिकेशन टेम्पलेट अपडेट झाले',
   templatesError: 'नोटिफिकेशन टेम्पलेट सेव्ह होऊ शकले नाहीत.',
+  notAllowed: 'बंद',
 };
 
 export const texts = { en, hi, mr };

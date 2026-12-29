@@ -25,7 +25,7 @@ Built with **Angular 22**, **ASP.NET Core (.NET 10)**, **Entity Framework Core**
 - **Color themes:** five themes, saved per user
 - **Company logo:** upload with preview, resized in the browser before saving
 - **Languages:** English, Hindi and Marathi, switchable at any time
-- **Notifications:** the bell shows who created, approved or rejected a PO, when, and the order details. It refreshes every 30 seconds, and each company can write its own message templates
+- **Notifications:** the bell shows who created, approved or rejected a PO, when, and the order details. The Admin always gets it and chooses which users do. It refreshes every 30 seconds, and each company can write its own message templates
 - **Responsive layout** for desktop and mobile
 
 ## Design decisions

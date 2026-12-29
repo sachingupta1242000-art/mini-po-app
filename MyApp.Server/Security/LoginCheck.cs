@@ -24,7 +24,7 @@ public static class LoginCheck
                         (u.Role == Roles.SuperAdmin || u.Company!.IsActive))
             .Select(u => new
             {
-                u.SupplierAccess, u.CanUseItems, u.PurchaseOrderAccess,
+                u.SupplierAccess, u.CanUseItems, u.PurchaseOrderAccess, u.ReceivesNotifications,
                 u.CanManageApprovals, u.CanManageSeries, u.CanManageNotifications
             })
             .FirstOrDefaultAsync();
@@ -40,6 +40,7 @@ public static class LoginCheck
         SetClaim(identity, ClaimsPrincipalExtensions.SupplierAccessClaim, SuppliersFor(role, user.SupplierAccess).ToString());
         SetClaim(identity, ClaimsPrincipalExtensions.ItemsClaim, IsAllowed(role, user.CanUseItems).ToString());
         SetClaim(identity, ClaimsPrincipalExtensions.PurchaseOrderAccessClaim, PurchaseOrdersFor(role, user.PurchaseOrderAccess).ToString());
+        SetClaim(identity, ClaimsPrincipalExtensions.ReceivesNotificationsClaim, IsAllowed(role, user.ReceivesNotifications).ToString());
         SetClaim(identity, ClaimsPrincipalExtensions.ManageApprovalsClaim, IsAllowed(role, user.CanManageApprovals).ToString());
         SetClaim(identity, ClaimsPrincipalExtensions.ManageSeriesClaim, IsAllowed(role, user.CanManageSeries).ToString());
         SetClaim(identity, ClaimsPrincipalExtensions.ManageNotificationsClaim, IsAllowed(role, user.CanManageNotifications).ToString());
@@ -60,7 +61,7 @@ public static class LoginCheck
         _ => PurchaseOrderAccess.None
     };
 
-    // On/off wale access: Items aur Settings ke tabs
+    // On/off wale access: Items, bell aur Settings ke tabs
     public static bool IsAllowed(string? role, bool chosen) =>
         role == Roles.Admin || (role == Roles.User && chosen);
 

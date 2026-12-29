@@ -2,11 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { DataAccess } from '../auth/auth';
 
-// User ko menu mein kya dikhega
+// User ko kya dikhega, aur bell milegi ya nahi
 export interface UserAccess {
   supplierAccess: DataAccess;
   canUseItems: boolean;
   purchaseOrderAccess: DataAccess;
+  receivesNotifications: boolean;
 }
 
 // User ko Settings ke kaun se tabs milenge

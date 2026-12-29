@@ -20,6 +20,7 @@ public record SessionDto(
     int PendingApprovals,
     bool CanManageApprovals,
     bool CanManageSeries,
+    bool CanManageNotifications,
     string? Theme);
 
 // SetupNeeded = abhi koi Super Admin nahi bana hai

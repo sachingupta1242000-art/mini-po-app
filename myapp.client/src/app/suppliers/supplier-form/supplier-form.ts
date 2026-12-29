@@ -5,7 +5,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { Alerts } from '../../alerts';
 import { TextKey } from '../../i18n/texts';
-import { Notifications } from '../../notifications';
 import { SaveSupplier } from '../supplier';
 import { SupplierService } from '../supplier-service';
 
@@ -20,7 +19,6 @@ export class SupplierForm implements OnInit {
   private readonly service = inject(SupplierService);
   private readonly router = inject(Router);
   private readonly alerts = inject(Alerts);
-  private readonly notifications = inject(Notifications);
   private readonly fb = inject(NonNullableFormBuilder);
 
   readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
@@ -93,7 +91,6 @@ export class SupplierForm implements OnInit {
       next: () => {
         const message = this.id ? 'supplierUpdated' : 'supplierAdded';
         this.alerts.success(message, supplier.name);
-        this.notifications.add(message, supplier.name);
         this.router.navigate(['/suppliers']);
       },
       error: (e: HttpErrorResponse) => {

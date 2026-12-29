@@ -5,38 +5,55 @@
 
 <app-language-select />
 
-<div class="menu">
-  <button class="bell" type="button" [title]="'notifications' | t" [attr.aria-label]="('notifications' | t) + ' (' + notifications.unread() + ')'"
-    [attr.aria-expanded]="openMenu() === 'bell'" (click)="toggle('bell')">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8zM10 21h4" /></svg>
-    @if (notifications.unread(); as count) {
-      <span class="count">{{ count }}</span>
-    }
-  </button>
+@if (auth.user(); as user) {
+  @if (can.notifications(user)) {
+    <div class="menu">
+      <button class="bell" type="button" [title]="'notifications' | t" [attr.aria-label]="('notifications' | t) + ' (' + notifications.unread() + ')'"
+        [attr.aria-expanded]="openMenu() === 'bell'" (click)="toggle('bell')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8zM10 21h4" /></svg>
+        @if (notifications.unread(); as count) {
+          <span class="count">{{ count }}</span>
+        }
+      </button>
 
-  @if (openMenu() === 'bell') {
-    <div class="card panel">
-      <div class="panel-top">
-        <strong>{{ 'notifications' | t }}</strong>
-        @if (notifications.items().length) {
-          <button class="link" type="button" (click)="notifications.clear(); $event.stopPropagation()">{{ 'clearAll' | t }}</button>
-        }
-      </div>
-      <ul>
-        @for (item of notifications.items(); track item.id) {
-          <li>
-            {{ item.key | t: item.name }}
-            <small>{{ item.time | date: 'dd/MM/yyyy HH:mm' }}</small>
-          </li>
-        } @empty {
-          <li class="none">{{ 'noNotifications' | t }}</li>
-        }
-      </ul>
+      @if (openMenu() === 'bell') {
+        <div class="card panel">
+          <div class="panel-top">
+            <strong>{{ 'notifications' | t }}</strong>
+            @if (notifications.items().length) {
+              <button class="link" type="button" (click)="notifications.clear(); $event.stopPropagation()">{{ 'clearAll' | t }}</button>
+            }
+          </div>
+          <ul>
+            @for (item of notifications.items(); track item.id) {
+              <li [class.new]="!item.isRead">
+                <a [routerLink]="['/purchase-orders', item.order.id]" (click)="openMenu.set(null)">
+                  <strong>{{ message(item) }}</strong>
+                  <small>{{ item.createdAt | date: 'dd/MM/yyyy HH:mm' }}</small>
+
+                  <span class="order">
+                    <span class="order-top">
+                      {{ item.order.code }}
+                      <span class="status {{ item.order.status }}">{{ statusTexts[item.order.status] | t }}</span>
+                    </span>
+                    <span>{{ item.order.supplierName }}</span>
+                    <span>₹{{ item.order.total | number: '1.2-2' : 'en-IN' }}, {{ 'items' | t }}: {{ item.order.itemCount }}, {{ 'date' | t }}: {{ item.order.date | date: 'dd/MM/yyyy' }}</span>
+                    <span>{{ 'createdBy' | t }}: {{ item.order.createdBy }}, {{ item.order.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+                    @for (decision of item.order.decisions; track $index) {
+                      <span>{{ (decision.status === 'Approved' ? 'approvedBy' : 'rejectedBy') | t }}: {{ decision.name }}, {{ decision.decidedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+                    }
+                  </span>
+                </a>
+              </li>
+            } @empty {
+              <li class="none">{{ 'noNotifications' | t }}</li>
+            }
+          </ul>
+        </div>
+      }
     </div>
   }
-</div>
 
-@if (auth.user(); as user) {
   <div class="menu">
     <button class="user" type="button" [attr.aria-expanded]="openMenu() === 'user'" (click)="toggle('user')">
       <span class="avatar" aria-hidden="true">{{ user.fullName.charAt(0).toUpperCase() }}</span>

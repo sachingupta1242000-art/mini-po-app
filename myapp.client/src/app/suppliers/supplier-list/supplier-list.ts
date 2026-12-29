@@ -3,7 +3,6 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { Alerts } from '../../alerts';
 import { Auth } from '../../auth/auth';
 import { TextKey } from '../../i18n/texts';
-import { Notifications } from '../../notifications';
 import { Supplier } from '../supplier';
 import { SupplierService } from '../supplier-service';
 
@@ -16,7 +15,6 @@ import { SupplierService } from '../supplier-service';
 export class SupplierList implements OnInit {
   private readonly service = inject(SupplierService);
   private readonly alerts = inject(Alerts);
-  private readonly notifications = inject(Notifications);
 
   // Jise saare suppliers dikhte hain, use ye bhi dikhao ki kisne joda
   readonly showOwner = inject(Auth).user()?.supplierAccess === 'All';
@@ -52,7 +50,6 @@ export class SupplierList implements OnInit {
       next: () => {
         this.suppliers.update((list) => list.filter((s) => s.id !== supplier.id));
         this.alerts.success('supplierDeleted', supplier.name);
-        this.notifications.add('supplierDeleted', supplier.name);
       },
       error: (e: HttpErrorResponse) => this.alerts.error(e.status === 409 ? 'inUseError' : 'deleteError', supplier.name),
     });

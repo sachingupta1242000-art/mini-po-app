@@ -23,6 +23,7 @@ public class AppUser
     // Settings page ke kaun se tabs mile hain. Sirf Admin de sakta hai.
     public bool CanManageApprovals { get; set; }
     public bool CanManageSeries { get; set; }
+    public bool CanManageNotifications { get; set; }
 
     // User ki chuni hui color theme. Null = default (green).
     public string? Theme { get; set; }

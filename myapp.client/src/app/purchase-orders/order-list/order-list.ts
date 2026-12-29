@@ -94,7 +94,7 @@ export class OrderList implements OnInit {
       next: () => {
         this.orders.update((list) => list.filter((o) => o.id !== order.id));
         this.alerts.success('orderDeleted', order.code);
-        this.notifications.add('orderDeleted', order.code);
+        this.notifications.load();
         this.auth.load();
       },
       error: (e: HttpErrorResponse) => this.failed(e, order),

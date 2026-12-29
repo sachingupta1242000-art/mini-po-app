@@ -21,11 +21,11 @@ Built with **Angular 22**, **ASP.NET Core (.NET 10)**, **Entity Framework Core**
 - **PO number series:** each company sets its own prefix, suffix, digits and next number, for example `ABC/PO/001/26-27`
 - **Item master:** code, name, unit, rate and GST %, shared across the company, with codes unique per company
 - **User access settings:** the Admin decides per user who can open Suppliers, Items and Purchase orders, and whether a user sees only their own records or all of them
-- **Settings access:** the Admin can hand the approval chain and PO number series settings to a user. User access and settings access always stay with the Admin
+- **Settings access:** the Admin can hand the approval chain, PO number series and notification template settings to a user. User access and settings access always stay with the Admin
 - **Color themes:** five themes, saved per user
 - **Company logo:** upload with preview, resized in the browser before saving
 - **Languages:** English, Hindi and Marathi, switchable at any time
-- **Notifications:** a bell with an unread count for recent actions (stored in the browser)
+- **Notifications:** the bell shows who created, approved or rejected a PO, when, and the order details. It refreshes every 30 seconds, and each company can write its own message templates
 - **Responsive layout** for desktop and mobile
 
 ## Design decisions

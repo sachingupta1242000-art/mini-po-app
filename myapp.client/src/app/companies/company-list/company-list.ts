@@ -1,7 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { Alerts } from '../../alerts';
 import { TextKey } from '../../i18n/texts';
-import { Notifications } from '../../notifications';
 import { Company, CompanyService } from '../company-service';
 
 @Component({
@@ -14,7 +13,6 @@ import { Company, CompanyService } from '../company-service';
 export class CompanyList implements OnInit {
   private readonly service = inject(CompanyService);
   private readonly alerts = inject(Alerts);
-  private readonly notifications = inject(Notifications);
 
   readonly companies = signal<Company[]>([]);
   readonly loading = signal(true);
@@ -48,7 +46,6 @@ export class CompanyList implements OnInit {
         this.savingId.set(null);
         const message = isActive ? 'companyActivated' : 'companyDeactivated';
         this.alerts.success(message, name);
-        this.notifications.add(message, name);
       },
       error: () => {
         this.savingId.set(null);

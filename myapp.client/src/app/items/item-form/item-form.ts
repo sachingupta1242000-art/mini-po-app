@@ -5,7 +5,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, forkJoin, of } from 'rxjs';
 import { Alerts } from '../../alerts';
 import { TextKey } from '../../i18n/texts';
-import { Notifications } from '../../notifications';
 import { SaveItem } from '../item';
 import { ItemService } from '../item-service';
 
@@ -21,7 +20,6 @@ export class ItemForm implements OnInit {
   private readonly service = inject(ItemService);
   private readonly router = inject(Router);
   private readonly alerts = inject(Alerts);
-  private readonly notifications = inject(Notifications);
   private readonly fb = inject(NonNullableFormBuilder);
 
   readonly units = signal<string[]>([]);
@@ -101,7 +99,6 @@ export class ItemForm implements OnInit {
       next: () => {
         const message = this.id ? 'itemUpdated' : 'itemAdded';
         this.alerts.success(message, item.name);
-        this.notifications.add(message, item.name);
         this.router.navigate(['/items']);
       },
       error: (e: HttpErrorResponse) => {

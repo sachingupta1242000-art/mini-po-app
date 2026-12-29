@@ -1,0 +1,33 @@
+@if (error(); as key) {
+  <p class="error" role="alert">{{ key | t }}</p>
+} @else if (!ready()) {
+  <p>{{ 'loading' | t }}</p>
+} @else {
+  <form class="card" [formGroup]="form" (ngSubmit)="save()">
+    <div class="words">
+      <span class="muted">{{ 'insertHint' | t }}</span>
+      @for (word of placeholders; track word.name) {
+        <button type="button" [disabled]="word.name === 'reason' && selected() !== 'Rejected'" (click)="insert(word.name)">{{ word.text | t }}</button>
+      }
+    </div>
+
+    <div class="messages">
+      @for (event of events; track event.id) {
+        <div class="field" [class.selected]="selected() === event.id">
+          <label [for]="event.id">{{ event.title | t }}</label>
+          <input [id]="event.id" [formControlName]="event.id" maxlength="200" [placeholder]="event.message | t"
+            [attr.aria-invalid]="!isValid(event.id)" (focus)="selected.set(event.id)">
+          @if (isValid(event.id)) {
+            <small>{{ 'messagePreview' | t }}: {{ preview(event.id, event.message) }}</small>
+          } @else {
+            <small class="error">{{ 'templateError' | t }}</small>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="buttons">
+      <button class="primary" type="submit" [disabled]="saving() || !allValid()">{{ (saving() ? 'saving' : 'save') | t }}</button>
+    </div>
+  </form>
+}

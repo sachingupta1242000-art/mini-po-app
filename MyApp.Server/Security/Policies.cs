@@ -12,4 +12,5 @@ public static class Policies
     // Settings page ke tabs
     public const string ManageApprovals = "ManageApprovals";
     public const string ManageSeries = "ManageSeries";
+    public const string ManageNotifications = "ManageNotifications";
 }

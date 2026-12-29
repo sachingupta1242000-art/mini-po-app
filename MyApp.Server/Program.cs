@@ -14,6 +14,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<CurrentUser>();
 builder.Services.AddScoped<UnitCatalog>();
 builder.Services.AddScoped<OrderSeries>();
+builder.Services.AddScoped<OrderNotifications>();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
@@ -27,6 +28,13 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.SameSite = SameSiteMode.Strict;
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.Events.OnValidatePrincipal = LoginCheck.Validate;
+        // Bell har 30 second mein khud poochti hai. Usse login ka time nahi badhna chahiye,
+        // warna khula chhoda hua browser kabhi logout nahi hota.
+        options.Events.OnCheckSlidingExpiration = context =>
+        {
+            if (context.Request.Path.StartsWithSegments("/api/notifications")) context.ShouldRenew = false;
+            return Task.CompletedTask;
+        };
         // API hai, isliye login page par bhejne ki jagah 401 / 403 dete hain
         options.Events.OnRedirectToLogin = context =>
         {
@@ -51,7 +59,9 @@ builder.Services.AddAuthorizationBuilder()
     .AddPolicy(Policies.ManageApprovals, policy => policy.RequireClaim(
         ClaimsPrincipalExtensions.ManageApprovalsClaim, bool.TrueString))
     .AddPolicy(Policies.ManageSeries, policy => policy.RequireClaim(
-        ClaimsPrincipalExtensions.ManageSeriesClaim, bool.TrueString));
+        ClaimsPrincipalExtensions.ManageSeriesClaim, bool.TrueString))
+    .AddPolicy(Policies.ManageNotifications, policy => policy.RequireClaim(
+        ClaimsPrincipalExtensions.ManageNotificationsClaim, bool.TrueString));
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

@@ -25,7 +25,7 @@ public static class LoginCheck
             .Select(u => new
             {
                 u.SupplierAccess, u.CanUseItems, u.PurchaseOrderAccess,
-                u.CanManageApprovals, u.CanManageSeries
+                u.CanManageApprovals, u.CanManageSeries, u.CanManageNotifications
             })
             .FirstOrDefaultAsync();
 
@@ -42,6 +42,7 @@ public static class LoginCheck
         SetClaim(identity, ClaimsPrincipalExtensions.PurchaseOrderAccessClaim, PurchaseOrdersFor(role, user.PurchaseOrderAccess).ToString());
         SetClaim(identity, ClaimsPrincipalExtensions.ManageApprovalsClaim, IsAllowed(role, user.CanManageApprovals).ToString());
         SetClaim(identity, ClaimsPrincipalExtensions.ManageSeriesClaim, IsAllowed(role, user.CanManageSeries).ToString());
+        SetClaim(identity, ClaimsPrincipalExtensions.ManageNotificationsClaim, IsAllowed(role, user.CanManageNotifications).ToString());
     }
 
     // Admin ko hamesha poora access, Super Admin ko company ka data kabhi nahi

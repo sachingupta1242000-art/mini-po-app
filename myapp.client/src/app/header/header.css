@@ -70,7 +70,7 @@
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  width: 320px;
+  width: 400px;
   overflow: hidden;
   box-shadow: 0 8px 24px rgb(22 48 43 / 16%);
 }
@@ -99,7 +99,7 @@
 }
 
 ul {
-  max-height: 320px;
+  max-height: min(520px, 70vh);
   margin: 0;
   padding: 0;
   overflow-y: auto;
@@ -107,8 +107,49 @@ ul {
 }
 
 li {
-  padding: 12px 16px;
   overflow-wrap: anywhere;
+}
+
+li a {
+  display: block;
+  padding: 12px 16px;
+  color: inherit;
+  text-decoration: none;
+}
+
+li a:hover {
+  background: var(--page);
+}
+
+li a:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Jo pehli baar dikh rahi hai */
+li.new {
+  box-shadow: inset 3px 0 var(--primary);
+}
+
+.order {
+  display: grid;
+  gap: 3px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  background: var(--page);
+  border-radius: 8px;
+}
+
+li a:hover .order {
+  background: #fff;
+}
+
+.order-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
 }
 
 li + li {
@@ -123,6 +164,7 @@ small {
 }
 
 .none {
+  padding: 12px 16px;
   color: var(--muted);
 }
 

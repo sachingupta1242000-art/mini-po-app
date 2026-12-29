@@ -30,6 +30,7 @@ export interface SessionUser {
   pendingApprovals: number;
   canManageApprovals: boolean;
   canManageSeries: boolean;
+  canManageNotifications: boolean;
   theme: string | null;
 }
 
@@ -49,6 +50,9 @@ export const can = {
   manageAccess: (user: SessionUser) => user.role === 'Admin',
   manageApprovals: (user: SessionUser) => user.canManageApprovals,
   manageSeries: (user: SessionUser) => user.canManageSeries,
+  manageNotifications: (user: SessionUser) => user.canManageNotifications,
+  // PO ki notifications company ke logon ke liye hain
+  notifications: (user: SessionUser) => user.role !== 'SuperAdmin',
   everyone: () => true,
 };
 
@@ -103,8 +107,7 @@ export class Auth {
   login(username: string, password: string) {
     return this.http.post<SessionUser>('/api/auth/login', { username, password }).pipe(
       tap((u) => {
-        // Pichhle user ki notifications naye user ko na dikhein
-        this.notifications.clear();
+        this.notifications.reset();
         this.setUser(u);
       })
     );
@@ -123,7 +126,7 @@ export class Auth {
     return this.http.post<void>('/api/auth/logout', {}).pipe(
       tap(() => {
         this.user.set(null);
-        this.notifications.clear();
+        this.notifications.reset();
       })
     );
   }

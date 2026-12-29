@@ -1,47 +1,52 @@
-import { Injectable, computed, signal } from '@angular/core';
-import { TextKey } from './i18n/texts';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { AppNotification } from './notification';
 
-export interface AppNotification {
-  id: number;
-  key: TextKey;
-  name: string;
-  time: number;
-  read: boolean;
-}
-
-const STORAGE_KEY = 'notifications';
-const MAX_ITEMS = 20;
-
-// Bell ki notifications. Abhi isi browser mein save hoti hain, database mein nahi.
+// Bell ki notifications. Server par save hoti hain, isliye har device par wahi dikhti hain.
 @Injectable({ providedIn: 'root' })
 export class Notifications {
-  readonly items = signal<AppNotification[]>(this.readSaved());
-  readonly unread = computed(() => this.items().filter((n) => !n.read).length);
+  private readonly http = inject(HttpClient);
+  private readonly url = '/api/notifications';
+  private request?: Subscription;
 
-  add(key: TextKey, name: string) {
-    const time = Date.now();
-    const id = (this.items()[0]?.id ?? 0) + 1;
-    this.save([{ id, key, name, time, read: false }, ...this.items()].slice(0, MAX_ITEMS));
-  }
+  readonly items = signal<AppNotification[]>([]);
+  readonly unread = signal(0);
 
-  markAllRead() {
-    this.save(this.items().map((n) => ({ ...n, read: true })));
+  // Load na ho to purani list rehti hai, agli baar phir koshish hogi
+  load(markRead = false) {
+    this.request?.unsubscribe();
+    this.request = this.http.get<{ unread: number; items: AppNotification[] }>(this.url).subscribe({
+      next: ({ unread, items }) => {
+        this.items.set(items);
+        this.unread.set(unread);
+        if (markRead && unread) this.markRead(items[0].id);
+      },
+      error: () => {},
+    });
   }
 
   clear() {
-    this.save([]);
+    const newest = this.items()[0];
+    if (!newest) return;
+
+    this.http.delete<void>(this.url, { params: { upTo: newest.id } }).subscribe({
+      next: () => this.load(),
+      error: () => {},
+    });
   }
 
-  private save(items: AppNotification[]) {
-    this.items.set(items);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  // Login ya logout par, taaki pichhle user ki notifications na dikhein
+  reset() {
+    this.request?.unsubscribe();
+    this.items.set([]);
+    this.unread.set(0);
   }
 
-  private readSaved(): AppNotification[] {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
-    } catch {
-      return [];
-    }
+  private markRead(upTo: number) {
+    this.http.post<void>(`${this.url}/read`, null, { params: { upTo } }).subscribe({
+      next: () => this.unread.set(0),
+      error: () => {},
+    });
   }
 }

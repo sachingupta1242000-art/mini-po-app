@@ -133,7 +133,7 @@ export class OrderForm implements OnInit {
     request.subscribe({
       next: (saved) => {
         this.alerts.success('orderSaved', saved.code);
-        this.notifications.add('orderSaved', saved.code);
+        this.notifications.load();
         this.router.navigate(['/purchase-orders', saved.id]);
       },
       error: (e: HttpErrorResponse) => {

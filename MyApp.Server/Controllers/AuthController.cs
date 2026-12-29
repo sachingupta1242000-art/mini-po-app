@@ -139,6 +139,7 @@ public class AuthController(AppDbContext db, IPasswordHasher<AppUser> hasher) : 
             pending,
             LoginCheck.IsAllowed(user.Role, user.CanManageApprovals),
             LoginCheck.IsAllowed(user.Role, user.CanManageSeries),
+            LoginCheck.IsAllowed(user.Role, user.CanManageNotifications),
             user.Theme);
     }
 }

@@ -8,7 +8,7 @@ import { ThemeId, ThemeService, themes } from './theme';
 import { SettingsAccess, UserAccess, UserAccessRow, UserAccessService } from './user-access-service';
 
 interface Tab {
-  id: 'theme' | 'userAccess' | 'settingsAccess' | 'approvalChain' | 'orderSeries'; // Yahi uske text ki key bhi hai
+  id: 'theme' | 'userAccess' | 'settingsAccess' | 'approvalChain' | 'orderSeries' | 'notificationTemplates'; // Yahi uske text ki key bhi hai
   hint: TextKey;
   icon: string; // SVG path
   allowed: (user: SessionUser) => boolean;
@@ -50,6 +50,7 @@ export class Settings implements OnInit {
     { id: 'settingsAccess', hint: 'settingsAccessHint', icon: 'M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM11 12l9-9M16 7l3 3', allowed: can.manageAccess },
     { id: 'approvalChain', hint: 'approvalChainHint', icon: 'M4 5h6v5H4zM14 14h6v5h-6zM10 7.5h7V14M4 16.5l2 2 4-4', allowed: can.manageApprovals },
     { id: 'orderSeries', hint: 'orderSeriesHint', icon: 'M9 4L7 20M17 4l-2 16M4 9h16M3.5 15h16', allowed: can.manageSeries },
+    { id: 'notificationTemplates', hint: 'notificationTemplatesHint', icon: 'M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8zM10 21h4', allowed: can.manageNotifications },
   ];
   readonly tabs = computed(() => {
     const user = this.auth.user();
@@ -62,6 +63,7 @@ export class Settings implements OnInit {
   readonly settingsColumns: { field: keyof SettingsAccess; text: TextKey }[] = [
     { field: 'canManageApprovals', text: 'approvalChain' },
     { field: 'canManageSeries', text: 'orderSeries' },
+    { field: 'canManageNotifications', text: 'notificationTemplates' },
   ];
 
   readonly users = signal<UserAccessRow[]>([]);
@@ -129,8 +131,8 @@ export class Settings implements OnInit {
   }
 
   toggleSetting(user: UserAccessRow, field: keyof SettingsAccess) {
-    const { canManageApprovals, canManageSeries } = user;
-    const access: SettingsAccess = { canManageApprovals, canManageSeries, [field]: !user[field] };
+    const { canManageApprovals, canManageSeries, canManageNotifications } = user;
+    const access: SettingsAccess = { canManageApprovals, canManageSeries, canManageNotifications, [field]: !user[field] };
     this.save(user, access, this.accessService.updateSettings(user.id, access));
   }
 

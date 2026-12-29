@@ -14,6 +14,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, CurrentUser cu
     public DbSet<Unit> Units => Set<Unit>();
     public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
     public DbSet<ApprovalStep> ApprovalSteps => Set<ApprovalStep>();
+    public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<NotificationTemplate> NotificationTemplates => Set<NotificationTemplate>();
     public DbSet<AppUser> Users => Set<AppUser>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -125,6 +127,28 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, CurrentUser cu
             step.HasQueryFilter(s => s.CompanyId == CurrentCompanyId);
             step.HasOne<Company>().WithMany().HasForeignKey(s => s.CompanyId).OnDelete(DeleteBehavior.Restrict);
             step.HasOne<AppUser>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Notification>(notification =>
+        {
+            notification.HasQueryFilter(n => n.CompanyId == CurrentCompanyId);
+            notification.HasOne<Company>().WithMany().HasForeignKey(n => n.CompanyId).OnDelete(DeleteBehavior.Restrict);
+            notification.HasOne<AppUser>().WithMany().HasForeignKey(n => n.RecipientId).OnDelete(DeleteBehavior.Restrict);
+            notification.HasOne<AppUser>().WithMany().HasForeignKey(n => n.ActorId).OnDelete(DeleteBehavior.Restrict);
+
+            // PO delete ho to uski notifications bhi
+            notification.HasOne(n => n.PurchaseOrder).WithMany().HasForeignKey(n => n.PurchaseOrderId).OnDelete(DeleteBehavior.Cascade);
+
+            notification.Property(n => n.Reason).HasMaxLength(200);
+            notification.HasIndex(n => new { n.RecipientId, n.Id });
+        });
+
+        modelBuilder.Entity<NotificationTemplate>(template =>
+        {
+            template.HasQueryFilter(t => t.CompanyId == CurrentCompanyId);
+            template.HasOne<Company>().WithMany().HasForeignKey(t => t.CompanyId).OnDelete(DeleteBehavior.Restrict);
+            template.Property(t => t.Text).HasMaxLength(200);
+            template.HasIndex(t => new { t.CompanyId, t.Event }).IsUnique();
         });
 
         modelBuilder.Entity<AppUser>(user =>

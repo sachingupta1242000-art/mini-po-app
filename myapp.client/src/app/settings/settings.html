@@ -137,7 +137,7 @@
                   }
                   @if (!hasNormalUsers()) {
                     <tr>
-                      <td colspan="3" class="muted-cell">{{ 'noUsersYet' | t }}</td>
+                      <td colspan="4" class="muted-cell">{{ 'noUsersYet' | t }}</td>
                     </tr>
                   }
                 </tbody>
@@ -150,6 +150,9 @@
         }
         @case ('orderSeries') {
           <app-order-series />
+        }
+        @case ('notificationTemplates') {
+          <app-notification-templates />
         }
       }
     </div>

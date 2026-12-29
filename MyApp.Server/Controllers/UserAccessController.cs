@@ -29,7 +29,7 @@ public class UserAccessController(AppDbContext db) : ControllerBase
             .OrderBy(u => u.FullName)
             .Select(u => new UserAccessRowDto(
                 u.Id, u.FullName, u.Role, u.SupplierAccess, u.CanUseItems, u.PurchaseOrderAccess,
-                u.CanManageApprovals, u.CanManageSeries))
+                u.CanManageApprovals, u.CanManageSeries, u.CanManageNotifications))
             .ToListAsync();
 
     // PUT api/user-access/5 : menu aur data ka access
@@ -56,6 +56,7 @@ public class UserAccessController(AppDbContext db) : ControllerBase
 
         user.CanManageApprovals = dto.CanManageApprovals;
         user.CanManageSeries = dto.CanManageSeries;
+        user.CanManageNotifications = dto.CanManageNotifications;
         await db.SaveChangesAsync();
 
         return NoContent();

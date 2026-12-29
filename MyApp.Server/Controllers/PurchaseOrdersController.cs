@@ -11,24 +11,9 @@ namespace MyApp.Server.Controllers;
 [Authorize(Roles = Roles.Admin + "," + Roles.User)]
 [ApiController]
 [Route("api/purchase-orders")]
-public class PurchaseOrdersController(AppDbContext db, OrderSeries series) : ControllerBase
+public class PurchaseOrdersController(AppDbContext db, OrderSeries series, OrderNotifications notifications) : ControllerBase
 {
-    // Kaun se PO dikhenge: access ke hisaab se, aur jis par user approver hai wo hamesha.
-    // Company ka filter AppDbContext khud lagata hai.
-    private IQueryable<PurchaseOrder> VisibleOrders
-    {
-        get
-        {
-            var userId = User.GetUserId();
-            return User.GetPurchaseOrderAccess() switch
-            {
-                PurchaseOrderAccess.All => db.PurchaseOrders,
-                PurchaseOrderAccess.Own => db.PurchaseOrders.Where(p =>
-                    p.OwnerId == userId || p.Approvals.Any(a => a.ApproverId == userId)),
-                _ => db.PurchaseOrders.Where(p => p.Approvals.Any(a => a.ApproverId == userId))
-            };
-        }
-    }
+    private IQueryable<PurchaseOrder> VisibleOrders => db.VisibleOrders(User);
 
     // Badalna, bhejna, wapas lena: Admin saare, User sirf apne banaye
     private IQueryable<PurchaseOrder> ManagedOrders
@@ -117,7 +102,7 @@ public class PurchaseOrdersController(AppDbContext db, OrderSeries series) : Con
             order.Lines.OrderBy(l => l.Id).Select(l => new PurchaseOrderLineDto(
                 l.ItemId, l.ItemCode, l.ItemName, l.Unit, l.Quantity, l.Rate, l.GstPercent, l.Amount, l.GstAmount)).ToList(),
             order.Approvals.OrderBy(a => a.Step).Select(a => new PurchaseOrderApprovalDto(
-                a.Step, names[a.ApproverId], a.Status, a.Comment, AsUtc(a.DecidedAt))).ToList(),
+                a.Step, names[a.ApproverId], a.Status, a.Comment, a.DecidedAt?.AsUtc())).ToList(),
             CanEdit: canManage && IsOpen(order),
             CanWithdraw: canManage && order.Status == PurchaseOrderStatus.Submitted,
             CanDecide: order.CurrentApproverId == userId);
@@ -153,6 +138,7 @@ public class PurchaseOrdersController(AppDbContext db, OrderSeries series) : Con
 
         await series.Assign(order);
         db.PurchaseOrders.Add(order);
+        await notifications.Add(order, NotificationEvent.Created, order.OwnerId);
         await db.SaveChangesAsync();
 
         return CreatedAtAction(nameof(GetById), new { id = order.Id }, new { order.Id, Code = PurchaseOrder.DisplayCode(order.Code, order.Number) });
@@ -215,6 +201,7 @@ public class PurchaseOrdersController(AppDbContext db, OrderSeries series) : Con
         }));
         order.Status = PurchaseOrderStatus.Submitted;
         order.CurrentApproverId = approverIds[0];
+        await notifications.Add(order, NotificationEvent.Submitted, User.GetUserId()!.Value);
         await db.SaveChangesAsync();
 
         return NoContent();
@@ -248,7 +235,7 @@ public class PurchaseOrdersController(AppDbContext db, OrderSeries series) : Con
     // Sirf wahi faisla kar sakta hai jiska number abhi hai. Admin bhi beech mein nahi kood sakta.
     private async Task<IActionResult> Decide(int id, ApprovalStatus decision, string? comment)
     {
-        var userId = User.GetUserId();
+        var userId = User.GetUserId()!.Value;
         var order = await db.PurchaseOrders.Include(p => p.Approvals)
             .Where(p => p.Id == id && p.CurrentApproverId == userId).FirstOrDefaultAsync();
         var approval = order?.NextApproval();
@@ -262,12 +249,16 @@ public class PurchaseOrdersController(AppDbContext db, OrderSeries series) : Con
         {
             order.Status = PurchaseOrderStatus.Rejected;
             order.CurrentApproverId = null;
+            await notifications.Add(order, NotificationEvent.Rejected, userId, comment);
         }
         else
         {
             // Agla approver ho to uske paas, warna PO poora Approved
             order.CurrentApproverId = order.NextApproval()?.ApproverId;
             if (order.CurrentApproverId is null) order.Status = PurchaseOrderStatus.Approved;
+
+            await notifications.Add(order, NotificationEvent.Approved, userId);
+            if (order.CurrentApproverId is not null) await notifications.Add(order, NotificationEvent.Submitted, userId);
         }
 
         await db.SaveChangesAsync();
@@ -308,10 +299,6 @@ public class PurchaseOrdersController(AppDbContext db, OrderSeries series) : Con
         order.SetLines(dto.Lines.Select(l => PurchaseOrderLine.Create(items[l.ItemId], l.Quantity, l.Rate)).ToList());
         return true;
     }
-
-    // Database se aaye time par UTC ka nishaan nahi hota. Iske bina browser galat ghanta dikhata.
-    private static DateTime? AsUtc(DateTime? time) =>
-        time is null ? null : DateTime.SpecifyKind(time.Value, DateTimeKind.Utc);
 
     private ObjectResult Problem409(string title) => Problem(title: title, statusCode: StatusCodes.Status409Conflict);
 }

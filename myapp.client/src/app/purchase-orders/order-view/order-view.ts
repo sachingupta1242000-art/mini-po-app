@@ -23,7 +23,8 @@ export class OrderView implements OnInit {
   private readonly notifications = inject(Notifications);
   readonly auth = inject(Auth);
 
-  private readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
+  private readonly route = inject(ActivatedRoute);
+  private id = 0;
   readonly statusTexts = statusTexts;
 
   readonly order = signal<Order | null>(null);
@@ -31,12 +32,19 @@ export class OrderView implements OnInit {
   readonly error = signal<TextKey | ''>('');
 
   ngOnInit() {
-    this.load();
+    // Bell se ek PO se doosre par jaane par page wahi rehta hai, sirf id badalti hai
+    this.route.paramMap.subscribe((params) => {
+      this.id = Number(params.get('id'));
+      this.order.set(null);
+      this.error.set('');
+      this.load();
+    });
   }
 
   private load() {
     this.service.getById(this.id).subscribe({
       next: (order) => {
+        if (order.id !== this.id) return; // Tab tak doosra PO khul gaya
         this.order.set(order);
         this.busy.set(false);
       },
@@ -84,7 +92,7 @@ export class OrderView implements OnInit {
     request.subscribe({
       next: () => {
         this.alerts.success(message, name);
-        this.notifications.add(message, name);
+        this.notifications.load();
         this.load();
         this.auth.load(); // Menu ka "waiting for me" number taaza karne ke liye
       },

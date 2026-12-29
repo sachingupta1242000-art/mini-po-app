@@ -6,7 +6,6 @@ import { Observable } from 'rxjs';
 import { Alerts } from '../../alerts';
 import { Auth } from '../../auth/auth';
 import { TextKey } from '../../i18n/texts';
-import { Notifications } from '../../notifications';
 import { User, UserService } from '../user-service';
 
 // Admin yahan naya user banata hai, ya role, status aur password badalta hai
@@ -21,7 +20,6 @@ export class UserForm implements OnInit {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
   private readonly alerts = inject(Alerts);
-  private readonly notifications = inject(Notifications);
   private readonly fb = inject(NonNullableFormBuilder);
 
   readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
@@ -78,7 +76,6 @@ export class UserForm implements OnInit {
       next: () => {
         const message = this.id ? 'userUpdated' : 'userAdded';
         this.alerts.success(message, fullName);
-        this.notifications.add(message, fullName);
         // Apna naam badla ho to header mein bhi badle
         if (this.ownAccount) this.auth.load();
         this.router.navigate(['/users']);

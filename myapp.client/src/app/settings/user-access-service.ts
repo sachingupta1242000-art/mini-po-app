@@ -13,6 +13,7 @@ export interface UserAccess {
 export interface SettingsAccess {
   canManageApprovals: boolean;
   canManageSeries: boolean;
+  canManageNotifications: boolean;
 }
 
 export interface UserAccessRow extends UserAccess, SettingsAccess {

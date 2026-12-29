@@ -1,0 +1,41 @@
+form {
+  max-width: none;
+  margin-top: 16px;
+}
+
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.words .muted {
+  margin: 0 4px 0 0;
+}
+
+.words button {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+
+.messages {
+  display: grid;
+  gap: 18px;
+  padding: 20px 24px;
+}
+
+.selected input {
+  border-color: var(--primary);
+}
+
+small {
+  overflow-wrap: anywhere;
+}
+
+small:not(.error) {
+  color: var(--muted);
+}

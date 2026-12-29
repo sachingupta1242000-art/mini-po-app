@@ -2,7 +2,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { Alerts } from '../../alerts';
 import { TextKey } from '../../i18n/texts';
-import { Notifications } from '../../notifications';
 import { Item } from '../item';
 import { ItemService } from '../item-service';
 
@@ -16,7 +15,6 @@ import { ItemService } from '../item-service';
 export class ItemList implements OnInit {
   private readonly service = inject(ItemService);
   private readonly alerts = inject(Alerts);
-  private readonly notifications = inject(Notifications);
 
   readonly items = signal<Item[]>([]);
   readonly loading = signal(false);
@@ -49,7 +47,6 @@ export class ItemList implements OnInit {
       next: () => {
         this.items.update((list) => list.filter((s) => s.id !== item.id));
         this.alerts.success('itemDeleted', item.name);
-        this.notifications.add('itemDeleted', item.name);
       },
       error: (e: HttpErrorResponse) => this.alerts.error(e.status === 409 ? 'inUseError' : 'deleteError', item.name),
     });

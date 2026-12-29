@@ -5,7 +5,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { Alerts } from '../../alerts';
 import { TextKey } from '../../i18n/texts';
-import { Notifications } from '../../notifications';
 import { CompanyService, UpdateCompany } from '../company-service';
 import { toLogo } from '../logo-image';
 
@@ -20,7 +19,6 @@ export class CompanyForm implements OnInit {
   private readonly service = inject(CompanyService);
   private readonly router = inject(Router);
   private readonly alerts = inject(Alerts);
-  private readonly notifications = inject(Notifications);
   private readonly fb = inject(NonNullableFormBuilder);
 
   readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
@@ -109,7 +107,6 @@ export class CompanyForm implements OnInit {
       next: () => {
         const message = this.id ? 'companyUpdated' : 'companyAdded';
         this.alerts.success(message, company.name);
-        this.notifications.add(message, company.name);
         this.router.navigate(['/companies']);
       },
       error: (e: HttpErrorResponse) => {

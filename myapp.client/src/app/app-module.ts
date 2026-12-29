@@ -19,6 +19,7 @@ import { OrderForm } from './purchase-orders/order-form/order-form';
 import { OrderList } from './purchase-orders/order-list/order-list';
 import { OrderView } from './purchase-orders/order-view/order-view';
 import { ApprovalChain } from './settings/approval-chain/approval-chain';
+import { NotificationTemplates } from './settings/notification-templates/notification-templates';
 import { OrderSeries } from './settings/order-series/order-series';
 import { Settings } from './settings/settings';
 import { SupplierForm } from './suppliers/supplier-form/supplier-form';
@@ -41,6 +42,7 @@ registerLocaleData(localeEnIn);
     ItemList,
     LanguageSelect,
     Login,
+    NotificationTemplates,
     OrderForm,
     OrderList,
     OrderSeries,

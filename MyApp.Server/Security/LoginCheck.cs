@@ -22,7 +22,11 @@ public static class LoginCheck
         var user = await db.Users
             .Where(u => u.Id == userId && u.IsActive && u.Role == role && u.CompanyId == companyId &&
                         (u.Role == Roles.SuperAdmin || u.Company!.IsActive))
-            .Select(u => new { u.SupplierAccess, u.CanUseItems, u.PurchaseOrderAccess })
+            .Select(u => new
+            {
+                u.SupplierAccess, u.CanUseItems, u.PurchaseOrderAccess,
+                u.CanManageAccess, u.CanManageApprovals, u.CanManageSeries
+            })
             .FirstOrDefaultAsync();
 
         if (user is null)
@@ -34,8 +38,11 @@ public static class LoginCheck
 
         var identity = (ClaimsIdentity)principal.Identity!;
         SetClaim(identity, ClaimsPrincipalExtensions.SupplierAccessClaim, SuppliersFor(role, user.SupplierAccess).ToString());
-        SetClaim(identity, ClaimsPrincipalExtensions.ItemsClaim, ItemsFor(role, user.CanUseItems).ToString());
+        SetClaim(identity, ClaimsPrincipalExtensions.ItemsClaim, IsAllowed(role, user.CanUseItems).ToString());
         SetClaim(identity, ClaimsPrincipalExtensions.PurchaseOrderAccessClaim, PurchaseOrdersFor(role, user.PurchaseOrderAccess).ToString());
+        SetClaim(identity, ClaimsPrincipalExtensions.ManageAccessClaim, IsAllowed(role, user.CanManageAccess).ToString());
+        SetClaim(identity, ClaimsPrincipalExtensions.ManageApprovalsClaim, IsAllowed(role, user.CanManageApprovals).ToString());
+        SetClaim(identity, ClaimsPrincipalExtensions.ManageSeriesClaim, IsAllowed(role, user.CanManageSeries).ToString());
     }
 
     // Admin ko hamesha poora access, Super Admin ko company ka data kabhi nahi
@@ -53,7 +60,8 @@ public static class LoginCheck
         _ => PurchaseOrderAccess.None
     };
 
-    public static bool ItemsFor(string? role, bool chosen) =>
+    // On/off wale access: Items aur Settings ke tabs
+    public static bool IsAllowed(string? role, bool chosen) =>
         role == Roles.Admin || (role == Roles.User && chosen);
 
     private static void SetClaim(ClaimsIdentity identity, string type, string value)

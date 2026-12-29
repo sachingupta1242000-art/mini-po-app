@@ -20,6 +20,11 @@ public class AppUser
     public bool CanUseItems { get; set; } = true;
     public PurchaseOrderAccess PurchaseOrderAccess { get; set; }
 
+    // Settings page ke kaun se tabs mile hain. Sirf Admin de sakta hai.
+    public bool CanManageAccess { get; set; }
+    public bool CanManageApprovals { get; set; }
+    public bool CanManageSeries { get; set; }
+
     // User ki chuni hui color theme. Null = default (green).
     public string? Theme { get; set; }
 

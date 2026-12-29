@@ -36,3 +36,23 @@ public class UserAccessDto
     [EnumDataType(typeof(PurchaseOrderAccess))]
     public PurchaseOrderAccess PurchaseOrderAccess { get; set; }
 }
+
+// Settings page ki table ki ek row
+public record UserAccessRowDto(
+    int Id,
+    string FullName,
+    string Role,
+    SupplierAccess SupplierAccess,
+    bool CanUseItems,
+    PurchaseOrderAccess PurchaseOrderAccess,
+    bool CanManageAccess,
+    bool CanManageApprovals,
+    bool CanManageSeries);
+
+// User ko Settings page ke kaun se tabs milenge
+public class SettingsAccessDto
+{
+    public bool CanManageAccess { get; set; }
+    public bool CanManageApprovals { get; set; }
+    public bool CanManageSeries { get; set; }
+}

@@ -4,11 +4,12 @@ using Microsoft.EntityFrameworkCore;
 using MyApp.Server.Data;
 using MyApp.Server.Dtos;
 using MyApp.Server.Models;
+using MyApp.Server.Security;
 
 namespace MyApp.Server.Controllers;
 
 // Settings page: PO kaun-kaun, kis order mein approve karega
-[Authorize(Roles = Roles.Admin)]
+[Authorize(Policy = Policies.ManageApprovals)]
 [ApiController]
 [Route("api/approval-chain")]
 public class ApprovalChainController(AppDbContext db) : ControllerBase
@@ -24,6 +25,18 @@ public class ApprovalChainController(AppDbContext db) : ControllerBase
             .ToListAsync();
 
         return userIds.Select(id => users.First(u => u.UserId == id)).ToList();
+    }
+
+    // GET api/approval-chain/candidates : jinhe approver bana sakte hain
+    [HttpGet("candidates")]
+    public Task<List<ApproverDto>> GetCandidates()
+    {
+        var companyId = User.GetCompanyId();
+        return db.Users
+            .Where(u => u.CompanyId == companyId && u.IsActive)
+            .OrderBy(u => u.FullName)
+            .Select(u => new ApproverDto(u.Id, u.FullName, u.IsActive))
+            .ToListAsync();
     }
 
     // PUT api/approval-chain : poori list ek saath badalti hai

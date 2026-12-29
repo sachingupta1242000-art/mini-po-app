@@ -11,6 +11,7 @@ export class Alerts {
   // Upar right corner mein chhota message, 2.5 second baad khud band hota hai
   success(key: TextKey, name = '') {
     Swal.fire({
+      target: this.target(),
       toast: true,
       position: 'top-end',
       icon: 'success',
@@ -23,6 +24,7 @@ export class Alerts {
 
   error(key: TextKey, name = '') {
     Swal.fire({
+      target: this.target(),
       icon: 'error',
       title: this.translator.text('error'),
       text: this.translator.text(key, name),
@@ -33,6 +35,7 @@ export class Alerts {
   // Chhota popup jisme user ek text likhta hai. Cancel kare to null.
   async askText(title: TextKey, hint: TextKey, invalid: TextKey, maxLength: number, button: TextKey = 'save'): Promise<string | null> {
     const result = await Swal.fire({
+      target: this.target(),
       title: this.translator.text(title),
       input: 'text',
       inputPlaceholder: this.translator.text(hint),
@@ -64,6 +67,7 @@ export class Alerts {
 
   private async confirm(title: TextKey, text: TextKey, button: TextKey, name: string) {
     const result = await Swal.fire({
+      target: this.target(),
       icon: 'warning',
       title: this.translator.text(title),
       text: this.translator.text(text, name),
@@ -74,6 +78,11 @@ export class Alerts {
       focusCancel: true,
     });
     return result.isConfirmed;
+  }
+
+  // Khula hua <dialog> sabse upar hota hai, isliye alert usi ke andar dikhana padta hai
+  private target(): HTMLElement {
+    return document.querySelector<HTMLElement>('dialog[open]') ?? document.body;
   }
 
   // SweetAlert title ko HTML maanta hai, isliye naam ko plain text banate hain

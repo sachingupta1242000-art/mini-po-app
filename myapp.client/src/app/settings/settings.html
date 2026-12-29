@@ -1,101 +1,160 @@
 <h1>{{ 'settings' | t }}</h1>
+<p class="muted">{{ 'settingsHint' | t }}</p>
 
-<section>
-  <h2>{{ 'theme' | t }}</h2>
-  <p class="muted">{{ 'themeHint' | t }}</p>
-
-  <div class="themes">
-    @for (item of themes; track item.id) {
-      <button class="theme" type="button" [attr.data-theme]="item.id" [attr.aria-pressed]="theme.current() === item.id" (click)="chooseTheme(item.id)">
-        <!-- Chhota sa preview: sidebar, active menu, button -->
-        <span class="preview">
-          <span class="side"></span>
-          <span class="bar"></span>
-        </span>
-        <span class="theme-name">
-          {{ item.text | t }}
-          @if (theme.current() === item.id) {
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
-          }
-        </span>
-      </button>
-    }
-  </div>
-</section>
-
-@if (isAdmin) {
-  <section>
-    <h2>{{ 'userAccess' | t }}</h2>
-    <p class="muted">{{ 'userAccessHint' | t }}</p>
-
-    @if (error(); as key) {
-      <p class="error" role="alert">{{ key | t }}</p>
-    } @else if (loading()) {
-      <p>{{ 'loading' | t }}</p>
-    } @else {
-      <div class="card table-box">
-        <table>
-          <thead>
-            <tr>
-              <th>{{ 'fullName' | t }}</th>
-              <th>{{ 'role' | t }}</th>
-              <th>{{ 'suppliers' | t }}</th>
-              <th>{{ 'items' | t }}</th>
-              <th>{{ 'purchaseOrders' | t }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (user of users(); track user.id) {
-              <tr>
-                <td class="name">{{ user.fullName }}</td>
-                @if (user.role === 'Admin') {
-                  <td>{{ 'roleAdmin' | t }}</td>
-                  <td>{{ 'fullAccess' | t }}</td>
-                  <td>{{ 'fullAccess' | t }}</td>
-                  <td>{{ 'fullAccess' | t }}</td>
-                } @else {
-                  <td>{{ 'roleUser' | t }}</td>
-                  <td>
-                    <select #box [attr.aria-label]="('suppliers' | t) + ': ' + user.fullName" [disabled]="savingId() === user.id" (change)="setAccess(user, 'supplierAccess', box)">
-                      @for (option of supplierOptions; track option.value) {
-                        <option [value]="option.value" [selected]="option.value === user.supplierAccess">{{ option.text | t }}</option>
-                      }
-                    </select>
-                  </td>
-                  <td>
-                    <button class="switch" type="button" role="switch" [attr.aria-checked]="user.canUseItems" [attr.aria-label]="('items' | t) + ': ' + user.fullName"
-                      [disabled]="savingId() === user.id" (click)="toggleItems(user)">
-                      <span class="track"></span>
-                      {{ (user.canUseItems ? 'allowed' : 'accessNone') | t }}
-                    </button>
-                  </td>
-                  <td>
-                    <select #orderBox [attr.aria-label]="('purchaseOrders' | t) + ': ' + user.fullName" [disabled]="savingId() === user.id" (change)="setAccess(user, 'purchaseOrderAccess', orderBox)">
-                      @for (option of orderOptions; track option.value) {
-                        <option [value]="option.value" [selected]="option.value === user.purchaseOrderAccess">{{ option.text | t }}</option>
-                      }
-                    </select>
-                  </td>
-                }
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    }
-  </section>
-
-  @if (!loading() && !error()) {
-    <section>
-      <h2>{{ 'approvalChain' | t }}</h2>
-      <p class="muted">{{ 'approvalChainHint' | t }}</p>
-      <app-approval-chain [users]="users()" />
-    </section>
-
-    <section>
-      <h2>{{ 'orderSeries' | t }}</h2>
-      <p class="muted">{{ 'orderSeriesHint' | t }}</p>
-      <app-order-series />
-    </section>
+<div class="tabs">
+  @for (tab of tabs(); track tab.id) {
+    <button class="tab" type="button" aria-haspopup="dialog" (click)="open(tab)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="tab.icon" /></svg>
+      {{ tab.id | t }}
+    </button>
   }
-}
+</div>
+
+<!-- Browser ka apna dialog: focus andar rehta hai aur Esc se band hota hai -->
+<dialog #dialog aria-labelledby="popup-title" (close)="openTab.set(null)" (cancel)="onEscape($event)" (click)="onBackdrop($event)">
+  @if (openTab(); as tab) {
+    <div class="popup">
+      <header>
+        <div>
+          <h2 id="popup-title">{{ tab.id | t }}</h2>
+          <p class="muted">{{ tab.hint | t }}</p>
+        </div>
+        <button class="close" type="button" [title]="'close' | t" [attr.aria-label]="'close' | t" (click)="close()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </header>
+
+      @switch (tab.id) {
+        @case ('theme') {
+          <div class="themes">
+            @for (item of themes; track item.id) {
+              <button class="theme" type="button" [attr.data-theme]="item.id" [attr.aria-pressed]="theme.current() === item.id" (click)="chooseTheme(item.id)">
+                <!-- Chhota sa preview: sidebar, active menu, button -->
+                <span class="preview">
+                  <span class="side"></span>
+                  <span class="bar"></span>
+                </span>
+                <span class="theme-name">
+                  {{ item.text | t }}
+                  @if (theme.current() === item.id) {
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+                  }
+                </span>
+              </button>
+            }
+          </div>
+        }
+        @case ('userAccess') {
+          @if (error(); as key) {
+            <p class="error" role="alert">{{ key | t }}</p>
+          } @else if (loading()) {
+            <p>{{ 'loading' | t }}</p>
+          } @else {
+            <div class="card table-box">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{{ 'fullName' | t }}</th>
+                    <th>{{ 'role' | t }}</th>
+                    <th>{{ 'suppliers' | t }}</th>
+                    <th>{{ 'items' | t }}</th>
+                    <th>{{ 'purchaseOrders' | t }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (user of users(); track user.id) {
+                    <tr>
+                      <td class="name">{{ user.fullName }}</td>
+                      @if (user.role === 'Admin') {
+                        <td>{{ 'roleAdmin' | t }}</td>
+                        <td>{{ 'fullAccess' | t }}</td>
+                        <td>{{ 'fullAccess' | t }}</td>
+                        <td>{{ 'fullAccess' | t }}</td>
+                      } @else if (user.id === myId) {
+                        <td>{{ 'roleUser' | t }}</td>
+                        <td colspan="3" class="muted-cell">{{ 'ownAccess' | t }}</td>
+                      } @else {
+                        <td>{{ 'roleUser' | t }}</td>
+                        <td>
+                          <select #box [attr.aria-label]="('suppliers' | t) + ': ' + user.fullName" [disabled]="savingId() === user.id" (change)="setAccess(user, 'supplierAccess', box)">
+                            @for (option of supplierOptions; track option.value) {
+                              <option [value]="option.value" [selected]="option.value === user.supplierAccess">{{ option.text | t }}</option>
+                            }
+                          </select>
+                        </td>
+                        <td>
+                          <button class="switch" type="button" role="switch" [attr.aria-checked]="user.canUseItems" [attr.aria-label]="('items' | t) + ': ' + user.fullName"
+                            [disabled]="savingId() === user.id" (click)="toggleItems(user)">
+                            <span class="track"></span>
+                            {{ (user.canUseItems ? 'allowed' : 'accessNone') | t }}
+                          </button>
+                        </td>
+                        <td>
+                          <select #orderBox [attr.aria-label]="('purchaseOrders' | t) + ': ' + user.fullName" [disabled]="savingId() === user.id" (change)="setAccess(user, 'purchaseOrderAccess', orderBox)">
+                            @for (option of orderOptions; track option.value) {
+                              <option [value]="option.value" [selected]="option.value === user.purchaseOrderAccess">{{ option.text | t }}</option>
+                            }
+                          </select>
+                        </td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        }
+        @case ('settingsAccess') {
+          @if (error(); as key) {
+            <p class="error" role="alert">{{ key | t }}</p>
+          } @else if (loading()) {
+            <p>{{ 'loading' | t }}</p>
+          } @else {
+            <div class="card table-box">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{{ 'fullName' | t }}</th>
+                    @for (column of settingsColumns; track column.field) {
+                      <th>{{ column.text | t }}</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (user of users(); track user.id) {
+                    <!-- Admin ke paas saari settings hamesha hoti hain -->
+                    @if (user.role === 'User') {
+                      <tr>
+                        <td class="name">{{ user.fullName }}</td>
+                        @for (column of settingsColumns; track column.field) {
+                          <td>
+                            <button class="switch" type="button" role="switch" [attr.aria-checked]="user[column.field]" [attr.aria-label]="(column.text | t) + ': ' + user.fullName"
+                              [disabled]="savingId() === user.id" (click)="toggleSetting(user, column.field)">
+                              <span class="track"></span>
+                              {{ (user[column.field] ? 'allowed' : 'accessNone') | t }}
+                            </button>
+                          </td>
+                        }
+                      </tr>
+                    }
+                  }
+                  @if (!hasNormalUsers()) {
+                    <tr>
+                      <td colspan="4" class="muted-cell">{{ 'noUsersYet' | t }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        }
+        @case ('approvalChain') {
+          <app-approval-chain />
+        }
+        @case ('orderSeries') {
+          <app-order-series />
+        }
+      }
+    </div>
+  }
+</dialog>

@@ -85,12 +85,15 @@ main {
     padding: 0 16px 8px;
   }
 
+  /* Links zyada hon to menu side mein scroll hota hai */
   nav {
     display: flex;
+    overflow-x: auto;
   }
 
   nav a {
     padding: 12px 16px;
+    white-space: nowrap;
   }
 
   nav a.active {

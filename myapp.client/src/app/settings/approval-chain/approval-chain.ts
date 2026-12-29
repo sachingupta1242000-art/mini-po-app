@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { forkJoin } from 'rxjs';
 import { Alerts } from '../../alerts';
 import { TextKey } from '../../i18n/texts';
-import { User } from '../../users/user-service';
 
 interface Approver {
   userId: number;
@@ -24,22 +24,27 @@ export class ApprovalChain implements OnInit {
   private readonly alerts = inject(Alerts);
   private readonly url = '/api/approval-chain';
 
-  readonly users = input.required<User[]>();
+  // Company ke Active users
+  private readonly candidates = signal<Approver[]>([]);
 
   readonly chain = signal<Approver[]>([]);
   readonly busy = signal(true);
   readonly error = signal<TextKey | ''>('');
 
-  // Active users jo chain mein nahi hain
+  // Jo abhi chain mein nahi hain
   readonly available = computed(() =>
     this.chain().length >= MAX_APPROVERS
       ? []
-      : this.users().filter((u) => u.isActive && !this.chain().some((a) => a.userId === u.id))
+      : this.candidates().filter((c) => !this.chain().some((a) => a.userId === c.userId))
   );
 
   ngOnInit() {
-    this.http.get<Approver[]>(this.url).subscribe({
-      next: (chain) => {
+    forkJoin({
+      chain: this.http.get<Approver[]>(this.url),
+      candidates: this.http.get<Approver[]>(`${this.url}/candidates`),
+    }).subscribe({
+      next: ({ chain, candidates }) => {
+        this.candidates.set(candidates);
         this.chain.set(chain);
         this.busy.set(false);
       },
@@ -48,8 +53,8 @@ export class ApprovalChain implements OnInit {
   }
 
   add(userId: number) {
-    const user = this.available().find((u) => u.id === userId);
-    if (user) this.save([...this.chain(), { userId, fullName: user.fullName, isActive: true }]);
+    const approver = this.available().find((c) => c.userId === userId);
+    if (approver) this.save([...this.chain(), approver]);
   }
 
   remove(index: number) {

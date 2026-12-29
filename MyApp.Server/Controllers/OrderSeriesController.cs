@@ -4,11 +4,12 @@ using Microsoft.EntityFrameworkCore;
 using MyApp.Server.Data;
 using MyApp.Server.Dtos;
 using MyApp.Server.Models;
+using MyApp.Server.Security;
 
 namespace MyApp.Server.Controllers;
 
 // Settings page: PO number ka prefix, suffix, ank aur agla number
-[Authorize(Roles = Roles.Admin)]
+[Authorize(Policy = Policies.ManageSeries)]
 [ApiController]
 [Route("api/order-series")]
 public class OrderSeriesController(AppDbContext db, OrderSeries series) : ControllerBase

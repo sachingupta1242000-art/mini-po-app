@@ -8,4 +8,9 @@ public static class Policies
 
     // PO banane aur bhejne ke liye. Approve karne ke liye iski zaroorat nahi.
     public const string PurchaseOrders = "PurchaseOrders";
+
+    // Settings page ke tabs
+    public const string ManageAccess = "ManageAccess";
+    public const string ManageApprovals = "ManageApprovals";
+    public const string ManageSeries = "ManageSeries";
 }

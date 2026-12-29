@@ -25,8 +25,7 @@ public class UsersController(AppDbContext db, IPasswordHasher<AppUser> hasher) :
     }
 
     private static readonly Expression<Func<AppUser, UserDto>> ToDto = u =>
-        new UserDto(u.Id, u.Username, u.FullName, u.Role, u.IsActive, u.SupplierAccess, u.CanUseItems,
-            u.PurchaseOrderAccess);
+        new UserDto(u.Id, u.Username, u.FullName, u.Role, u.IsActive);
 
     // GET api/users
     [HttpGet]
@@ -84,22 +83,6 @@ public class UsersController(AppDbContext db, IPasswordHasher<AppUser> hasher) :
         }
 
         await db.SaveChangesAsync();
-        return NoContent();
-    }
-
-    // PUT api/users/5/access : Settings page se menu aur data ka access
-    [HttpPut("{id:int}/access")]
-    public async Task<IActionResult> UpdateAccess(int id, UserAccessDto dto)
-    {
-        // Admin ka access kam nahi hota, isliye sirf User role
-        var user = await CompanyUsers.Where(u => u.Id == id && u.Role == Roles.User).FirstOrDefaultAsync();
-        if (user is null) return NotFound();
-
-        user.SupplierAccess = dto.SupplierAccess;
-        user.CanUseItems = dto.CanUseItems;
-        user.PurchaseOrderAccess = dto.PurchaseOrderAccess;
-        await db.SaveChangesAsync();
-
         return NoContent();
     }
 }

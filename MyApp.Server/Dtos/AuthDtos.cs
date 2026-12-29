@@ -3,15 +3,7 @@ using MyApp.Server.Models;
 
 namespace MyApp.Server.Dtos;
 
-public record UserDto(
-    int Id,
-    string Username,
-    string FullName,
-    string Role,
-    bool IsActive,
-    SupplierAccess SupplierAccess,
-    bool CanUseItems,
-    PurchaseOrderAccess PurchaseOrderAccess);
+public record UserDto(int Id, string Username, string FullName, string Role, bool IsActive);
 
 // Login kiya hua user. Super Admin ki CompanyName null hoti hai.
 public record SessionDto(
@@ -26,6 +18,9 @@ public record SessionDto(
     PurchaseOrderAccess PurchaseOrderAccess,
     bool IsApprover,
     int PendingApprovals,
+    bool CanManageAccess,
+    bool CanManageApprovals,
+    bool CanManageSeries,
     string? Theme);
 
 // SetupNeeded = abhi koi Super Admin nahi bana hai

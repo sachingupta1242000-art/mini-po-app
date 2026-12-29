@@ -133,10 +133,13 @@ public class AuthController(AppDbContext db, IPasswordHasher<AppUser> hasher) : 
         return new SessionDto(
             user.Id, user.Username, user.FullName, user.Role, user.Company?.Name, logoUrl,
             LoginCheck.SuppliersFor(user.Role, user.SupplierAccess),
-            LoginCheck.ItemsFor(user.Role, user.CanUseItems),
+            LoginCheck.IsAllowed(user.Role, user.CanUseItems),
             LoginCheck.PurchaseOrdersFor(user.Role, user.PurchaseOrderAccess),
             isApprover,
             pending,
+            LoginCheck.IsAllowed(user.Role, user.CanManageAccess),
+            LoginCheck.IsAllowed(user.Role, user.CanManageApprovals),
+            LoginCheck.IsAllowed(user.Role, user.CanManageSeries),
             user.Theme);
     }
 }

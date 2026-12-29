@@ -28,6 +28,9 @@ export interface SessionUser {
   purchaseOrderAccess: DataAccess;
   isApprover: boolean;
   pendingApprovals: number;
+  canManageAccess: boolean;
+  canManageApprovals: boolean;
+  canManageSeries: boolean;
   theme: string | null;
 }
 
@@ -43,6 +46,11 @@ export const can = {
   // Approver ko list dikhti hai, chahe wo khud PO na bana sake
   orders: (user: SessionUser) => user.purchaseOrderAccess !== 'None' || user.isApprover,
   users: (user: SessionUser) => user.role === 'Admin',
+  // Settings page ke tabs
+  manageAccess: (user: SessionUser) => user.canManageAccess,
+  manageApprovals: (user: SessionUser) => user.canManageApprovals,
+  manageSeries: (user: SessionUser) => user.canManageSeries,
+  shareSettings: (user: SessionUser) => user.role === 'Admin',
   everyone: () => true,
 };
 
@@ -157,10 +165,14 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
           router.navigate(['/login']);
         }
         if (e.status === 403) {
-          auth.load().then(() => {
-            router.navigate([auth.homeUrl()]);
-            alerts.error('noAccess');
-          });
+          auth
+            .load()
+            .then(() => router.navigate([auth.homeUrl()]))
+            .then(() => {
+              // Settings ka popup khula ho to pehle band, warna message uske saath hi chhup jata hai
+              document.querySelector<HTMLDialogElement>('dialog[open]')?.close();
+              alerts.error('noAccess');
+            });
         }
       },
     })

@@ -8,6 +8,9 @@ public static class ClaimsPrincipalExtensions
     public const string SupplierAccessClaim = "SupplierAccess";
     public const string ItemsClaim = "CanUseItems";
     public const string PurchaseOrderAccessClaim = "PurchaseOrderAccess";
+    public const string ManageAccessClaim = "CanManageAccess";
+    public const string ManageApprovalsClaim = "CanManageApprovals";
+    public const string ManageSeriesClaim = "CanManageSeries";
 
     // Login user ki Id cookie se nikalta hai. Login na ho to null.
     public static int? GetUserId(this ClaimsPrincipal principal) =>

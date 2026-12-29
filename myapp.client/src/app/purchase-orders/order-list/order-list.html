@@ -51,11 +51,11 @@
             <td><span class="status {{ order.status }}">{{ statusTexts[order.status] | t }}</span></td>
             <td>{{ order.waitingFor || '-' }}</td>
             <td class="actions">
-              <!-- Draft aur Rejected hi badal ya delete ho sakte hain -->
-              @if (order.canEdit) {
-                <a class="icon edit" [title]="'edit' | t" [attr.aria-label]="('edit' | t) + ': ' + order.code" [routerLink]="['/purchase-orders', order.id, 'edit']">
+              <!-- Approved PO par icons nahi aate -->
+              @if (order.canEdit || order.canWithdraw) {
+                <button class="icon edit" type="button" [title]="'edit' | t" [attr.aria-label]="('edit' | t) + ': ' + order.code" (click)="edit(order)">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13 7l4 4" /></svg>
-                </a>
+                </button>
                 <button class="icon delete" type="button" [title]="'delete' | t" [attr.aria-label]="('delete' | t) + ': ' + order.code" (click)="remove(order)">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /></svg>
                 </button>

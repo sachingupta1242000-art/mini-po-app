@@ -231,6 +231,10 @@ const en = {
   seriesSaved: 'PO number series updated',
   seriesError: 'The PO number series could not be saved.',
   seriesUsed: '"{name}" already exists. Choose another next number, prefix or suffix.',
+  withdrawTitle: 'Take it back from approval?',
+  withdrawEditText: '"{name}" will become a draft. After editing, submit it again and approval starts from the first approver.',
+  withdrawDeleteText: '"{name}" is in approval. It will be taken back and permanently deleted.',
+  withdrawAndEdit: 'Take back and edit',
 };
 
 export type TextKey = keyof typeof en;
@@ -467,6 +471,10 @@ const hi: Record<TextKey, string> = {
   seriesSaved: 'PO नंबर सीरीज़ अपडेट हुई',
   seriesError: 'PO नंबर सीरीज़ सेव नहीं हुई।',
   seriesUsed: '"{name}" पहले से है। दूसरा अगला नंबर, प्रीफ़िक्स या सफ़िक्स चुनें।',
+  withdrawTitle: 'अप्रूवल से वापस लें?',
+  withdrawEditText: '"{name}" ड्राफ्ट बन जाएगा। बदलने के बाद फिर से भेजें, अप्रूवल पहले अप्रूवर से शुरू होगा।',
+  withdrawDeleteText: '"{name}" अप्रूवल में है। इसे वापस लेकर हमेशा के लिए हटाया जाएगा।',
+  withdrawAndEdit: 'वापस लेकर बदलें',
 };
 
 const mr: Record<TextKey, string> = {
@@ -701,6 +709,10 @@ const mr: Record<TextKey, string> = {
   seriesSaved: 'PO क्रमांक मालिका अपडेट झाली',
   seriesError: 'PO क्रमांक मालिका जतन झाली नाही.',
   seriesUsed: '"{name}" आधीच आहे. दुसरा पुढील क्रमांक, प्रीफिक्स किंवा सफिक्स निवडा.',
+  withdrawTitle: 'मंजुरीतून मागे घ्यायचे?',
+  withdrawEditText: '"{name}" मसुदा होईल. बदल केल्यानंतर पुन्हा पाठवा, मंजुरी पहिल्या व्यक्तीपासून सुरू होईल.',
+  withdrawDeleteText: '"{name}" मंजुरीत आहे. तो मागे घेऊन कायमचा हटवला जाईल.',
+  withdrawAndEdit: 'मागे घेऊन बदला',
 };
 
 export const texts = { en, hi, mr };

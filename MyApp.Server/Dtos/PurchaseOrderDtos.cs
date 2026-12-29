@@ -13,7 +13,8 @@ public record PurchaseOrderRowDto(
     decimal Total,
     PurchaseOrderStatus Status,
     string? WaitingFor,
-    bool CanEdit);
+    bool CanEdit,
+    bool CanWithdraw);
 
 public record PurchaseOrderLineDto(
     int ItemId, string ItemCode, string ItemName, string Unit,

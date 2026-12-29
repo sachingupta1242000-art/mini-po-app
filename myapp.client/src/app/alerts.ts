@@ -55,6 +55,13 @@ export class Alerts {
     return this.confirm('deactivateTitle', 'deactivateText', 'deactivate', name);
   }
 
+  // In approval PO ko badalne ya delete karne se pehle
+  confirmWithdraw(name: string, next: 'edit' | 'delete') {
+    return next === 'edit'
+      ? this.confirm('withdrawTitle', 'withdrawEditText', 'withdrawAndEdit', name)
+      : this.confirm('confirmTitle', 'withdrawDeleteText', 'delete', name);
+  }
+
   private async confirm(title: TextKey, text: TextKey, button: TextKey, name: string) {
     const result = await Swal.fire({
       icon: 'warning',

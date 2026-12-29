@@ -20,6 +20,7 @@ export interface OrderRow {
   status: OrderStatus;
   waitingFor: string | null;
   canEdit: boolean;
+  canWithdraw: boolean;
 }
 
 export interface OrderLine {

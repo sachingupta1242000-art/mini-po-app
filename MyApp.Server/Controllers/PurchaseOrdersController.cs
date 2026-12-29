@@ -81,7 +81,8 @@ public class PurchaseOrdersController(AppDbContext db, OrderSeries series) : Con
                 p.Total, p.Status,
                 db.Users.Where(u => u.Id == p.CurrentApproverId).Select(u => u.FullName).FirstOrDefault(),
                 canCreate && (isAdmin || p.OwnerId == me) &&
-                (p.Status == PurchaseOrderStatus.Draft || p.Status == PurchaseOrderStatus.Rejected)))
+                (p.Status == PurchaseOrderStatus.Draft || p.Status == PurchaseOrderStatus.Rejected),
+                canCreate && (isAdmin || p.OwnerId == me) && p.Status == PurchaseOrderStatus.Submitted))
             .ToListAsync();
     }
 

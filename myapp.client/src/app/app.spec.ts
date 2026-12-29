@@ -22,7 +22,7 @@ describe('App', () => {
   });
 
   it('should show the menu in the selected language', async () => {
-    TestBed.inject(Auth).user.set({ id: 1, username: 'test', fullName: 'Test User', role: 'Admin', companyName: 'Test Ltd', logoUrl: null });
+    TestBed.inject(Auth).user.set({ id: 1, username: 'test', fullName: 'Test User', role: 'Admin', companyName: 'Test Ltd', logoUrl: null, supplierAccess: 'All', canUseItems: true, theme: null });
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     expect(fixture.nativeElement.querySelector('nav').textContent).toContain('Suppliers');

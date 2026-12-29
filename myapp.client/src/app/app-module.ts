@@ -15,6 +15,7 @@ import { LanguageSelect } from './i18n/language-select';
 import { TranslatePipe } from './i18n/translator';
 import { ItemForm } from './items/item-form/item-form';
 import { ItemList } from './items/item-list/item-list';
+import { Settings } from './settings/settings';
 import { SupplierForm } from './suppliers/supplier-form/supplier-form';
 import { SupplierList } from './suppliers/supplier-list/supplier-list';
 import { UserForm } from './users/user-form/user-form';
@@ -34,6 +35,7 @@ registerLocaleData(localeEnIn);
     ItemList,
     LanguageSelect,
     Login,
+    Settings,
     SupplierForm,
     SupplierList,
     TranslatePipe,

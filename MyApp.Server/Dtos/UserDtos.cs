@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using MyApp.Server.Models;
 
 namespace MyApp.Server.Dtos;
 
@@ -22,4 +23,13 @@ public class UpdateUserDto
     // Khaali ho to purana password hi rahega
     [StringLength(100, MinimumLength = 8)]
     public string? NewPassword { get; set; }
+}
+
+// Settings page se: user ko kya dikhega
+public class UserAccessDto
+{
+    [EnumDataType(typeof(SupplierAccess))]
+    public SupplierAccess SupplierAccess { get; set; }
+
+    public bool CanUseItems { get; set; }
 }

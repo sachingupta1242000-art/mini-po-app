@@ -8,7 +8,8 @@ export interface Supplier {
   city: string | null;
   isActive: boolean;
   ownerName: string | null;
+  canEdit: boolean;
 }
 
-// id aur ownerName server khud set karta hai
-export type SaveSupplier = Omit<Supplier, 'id' | 'ownerName'>;
+// id, ownerName aur canEdit server khud tay karta hai
+export type SaveSupplier = Omit<Supplier, 'id' | 'ownerName' | 'canEdit'>;

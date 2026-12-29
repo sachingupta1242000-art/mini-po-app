@@ -30,6 +30,11 @@ namespace MyApp.Server.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("CanUseItems")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
                     b.Property<int?>("CompanyId")
                         .HasColumnType("int");
 
@@ -52,6 +57,13 @@ namespace MyApp.Server.Migrations
 
                     b.Property<string>("Role")
                         .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("SupplierAccess")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Theme")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 

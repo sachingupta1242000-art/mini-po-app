@@ -25,7 +25,7 @@ nav a {
   align-items: center;
   gap: 12px;
   padding: 12px 24px;
-  color: #bccdc7;
+  color: rgb(255 255 255 / 75%);
   text-decoration: none;
 }
 

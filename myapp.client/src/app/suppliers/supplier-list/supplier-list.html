@@ -52,12 +52,14 @@
               <span class="badge" [class.inactive]="!supplier.isActive">{{ (supplier.isActive ? 'active' : 'inactive') | t }}</span>
             </td>
             <td class="actions">
-              <a class="icon edit" [title]="'edit' | t" [attr.aria-label]="('edit' | t) + ': ' + supplier.name" [routerLink]="['/suppliers', supplier.id, 'edit']">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13 7l4 4" /></svg>
-              </a>
-              <button class="icon delete" type="button" [title]="'delete' | t" [attr.aria-label]="('delete' | t) + ': ' + supplier.name" (click)="remove(supplier)">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /></svg>
-              </button>
+              @if (supplier.canEdit) {
+                <a class="icon edit" [title]="'edit' | t" [attr.aria-label]="('edit' | t) + ': ' + supplier.name" [routerLink]="['/suppliers', supplier.id, 'edit']">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13 7l4 4" /></svg>
+                </a>
+                <button class="icon delete" type="button" [title]="'delete' | t" [attr.aria-label]="('delete' | t) + ': ' + supplier.name" (click)="remove(supplier)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /></svg>
+                </button>
+              }
             </td>
           </tr>
         }

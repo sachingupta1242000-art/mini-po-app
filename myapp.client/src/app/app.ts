@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { Auth } from './auth/auth';
+import { Auth, can } from './auth/auth';
 
 @Component({
   selector: 'app-root',
@@ -9,4 +9,5 @@ import { Auth } from './auth/auth';
 })
 export class App {
   readonly auth = inject(Auth);
+  readonly can = can;
 }

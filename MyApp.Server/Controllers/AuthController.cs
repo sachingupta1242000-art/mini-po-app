@@ -1,12 +1,14 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MyApp.Server.Data;
 using MyApp.Server.Dtos;
 using MyApp.Server.Models;
+using MyApp.Server.Security;
 
 namespace MyApp.Server.Controllers;
 
@@ -77,6 +79,20 @@ public class AuthController(AppDbContext db, IPasswordHasher<AppUser> hasher) : 
         return NoContent();
     }
 
+    // PUT api/auth/theme : login user apni color theme chunta hai
+    [Authorize]
+    [HttpPut("theme")]
+    public async Task<IActionResult> SetTheme(ThemeDto dto)
+    {
+        var userId = User.GetUserId();
+        var user = await db.Users.Where(u => u.Id == userId).FirstOrDefaultAsync();
+        if (user is null) return NotFound();
+
+        user.Theme = dto.Theme;
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
+
     private Task<bool> SuperAdminExists() => db.Users.AnyAsync(u => u.Role == Roles.SuperAdmin);
 
     private async Task<SessionDto> SignIn(AppUser user)
@@ -105,6 +121,10 @@ public class AuthController(AppDbContext db, IPasswordHasher<AppUser> hasher) : 
             .Select(l => "/api/companies/" + l.CompanyId + "/logo?v=" + l.Version)
             .FirstOrDefaultAsync();
 
-        return new SessionDto(user.Id, user.Username, user.FullName, user.Role, user.Company?.Name, logoUrl);
+        return new SessionDto(
+            user.Id, user.Username, user.FullName, user.Role, user.Company?.Name, logoUrl,
+            LoginCheck.SuppliersFor(user.Role, user.SupplierAccess),
+            LoginCheck.ItemsFor(user.Role, user.CanUseItems),
+            user.Theme);
     }
 }

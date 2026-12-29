@@ -14,5 +14,13 @@ public class AppUser
     public string PasswordHash { get; set; } = "";
     public string Role { get; set; } = Roles.User;
     public bool IsActive { get; set; } = true;
+
+    // Admin Settings page se tay karta hai. Sirf User role par lagta hai, Admin ko sab dikhta hai.
+    public SupplierAccess SupplierAccess { get; set; }
+    public bool CanUseItems { get; set; } = true;
+
+    // User ki chuni hui color theme. Null = default (green).
+    public string? Theme { get; set; }
+
     public DateTime CreatedAt { get; set; }
 }

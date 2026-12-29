@@ -26,7 +26,7 @@ export class Alerts {
       icon: 'error',
       title: this.translator.text('error'),
       text: this.translator.text(key, name),
-      confirmButtonColor: '#1f6f54',
+      confirmButtonColor: 'var(--primary)',
     });
   }
 
@@ -41,7 +41,7 @@ export class Alerts {
       showCancelButton: true,
       confirmButtonText: this.translator.text('save'),
       cancelButtonText: this.translator.text('cancel'),
-      confirmButtonColor: '#1f6f54',
+      confirmButtonColor: 'var(--primary)',
     });
     return result.isConfirmed ? result.value.trim() : null;
   }

@@ -36,7 +36,7 @@ h2 {
   margin: 0;
   font-size: 17px;
   line-height: 1.5;
-  color: #bccdc7;
+  color: rgb(255 255 255 / 75%);
 }
 
 .art {
@@ -53,7 +53,7 @@ h2 {
 }
 
 .paper-back {
-  fill: #2f5a4f;
+  fill: color-mix(in srgb, var(--sidebar) 75%, #fff);
   stroke: none;
 }
 
@@ -73,7 +73,7 @@ h2 {
 }
 
 .line.strong {
-  stroke: #3d5a52;
+  stroke: color-mix(in srgb, var(--sidebar) 80%, #fff);
 }
 
 .rule {

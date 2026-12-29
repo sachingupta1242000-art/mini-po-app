@@ -5,37 +5,52 @@ using Microsoft.EntityFrameworkCore;
 using MyApp.Server.Data;
 using MyApp.Server.Dtos;
 using MyApp.Server.Models;
+using MyApp.Server.Security;
 
 namespace MyApp.Server.Controllers;
 
-[Authorize(Roles = Roles.Admin + "," + Roles.User)]
+[Authorize(Policy = Policies.Suppliers)]
 [ApiController]
 [Route("api/[controller]")]
 public class SuppliersController(AppDbContext db) : ControllerBase
 {
-    // Admin: apni company ke saare suppliers. User: sirf apne.
+    // Kaun se suppliers DIKHENGE: access All ho to company ke saare, warna sirf apne.
     // Company ka filter AppDbContext khud lagata hai.
-    private IQueryable<Supplier> MySuppliers
+    private IQueryable<Supplier> VisibleSuppliers =>
+        User.GetSupplierAccess() == SupplierAccess.All ? db.Suppliers : OwnSuppliers;
+
+    // Kaun se suppliers BADAL sakte hain: Admin saare, User sirf apne (access All ho tab bhi)
+    private IQueryable<Supplier> EditableSuppliers =>
+        User.IsInRole(Roles.Admin) ? db.Suppliers : OwnSuppliers;
+
+    private IQueryable<Supplier> OwnSuppliers
     {
         get
         {
-            if (User.IsInRole(Roles.Admin)) return db.Suppliers;
-
             var userId = User.GetUserId();
             return db.Suppliers.Where(s => s.OwnerId == userId);
         }
     }
 
     // Table ki row ko DTO mein badalta hai
-    private Expression<Func<Supplier, SupplierDto>> ToDto => s => new SupplierDto(
-        s.Id, s.Name, s.ContactPerson, s.Phone, s.Email, s.GstNumber, s.City, s.IsActive,
-        db.Users.Where(u => u.Id == s.OwnerId).Select(u => u.FullName).FirstOrDefault());
+    private Expression<Func<Supplier, SupplierDto>> ToDto
+    {
+        get
+        {
+            var userId = User.GetUserId();
+            var isAdmin = User.IsInRole(Roles.Admin);
+            return s => new SupplierDto(
+                s.Id, s.Name, s.ContactPerson, s.Phone, s.Email, s.GstNumber, s.City, s.IsActive,
+                db.Users.Where(u => u.Id == s.OwnerId).Select(u => u.FullName).FirstOrDefault(),
+                isAdmin || s.OwnerId == userId);
+        }
+    }
 
     // GET api/suppliers?search=abc
     [HttpGet]
     public async Task<List<SupplierDto>> GetAll(string? search)
     {
-        var query = MySuppliers.AsNoTracking();
+        var query = VisibleSuppliers.AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -53,7 +68,7 @@ public class SuppliersController(AppDbContext db) : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<ActionResult<SupplierDto>> GetById(int id)
     {
-        var supplier = await MySuppliers.Where(s => s.Id == id).Select(ToDto).FirstOrDefaultAsync();
+        var supplier = await VisibleSuppliers.Where(s => s.Id == id).Select(ToDto).FirstOrDefaultAsync();
         return supplier is null ? NotFound() : supplier;
     }
 
@@ -82,7 +97,7 @@ public class SuppliersController(AppDbContext db) : ControllerBase
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, SaveSupplierDto dto)
     {
-        var supplier = await MySuppliers.Where(s => s.Id == id).FirstOrDefaultAsync();
+        var supplier = await EditableSuppliers.Where(s => s.Id == id).FirstOrDefaultAsync();
         if (supplier is null) return NotFound();
         if (await NameExists(dto.Name, supplier.OwnerId, id)) return DuplicateName();
 
@@ -96,7 +111,7 @@ public class SuppliersController(AppDbContext db) : ControllerBase
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
-        var supplier = await MySuppliers.Where(s => s.Id == id).FirstOrDefaultAsync();
+        var supplier = await EditableSuppliers.Where(s => s.Id == id).FirstOrDefaultAsync();
         if (supplier is null) return NotFound();
 
         db.Suppliers.Remove(supplier);

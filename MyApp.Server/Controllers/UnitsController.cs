@@ -3,10 +3,11 @@ using Microsoft.AspNetCore.Mvc;
 using MyApp.Server.Data;
 using MyApp.Server.Dtos;
 using MyApp.Server.Models;
+using MyApp.Server.Security;
 
 namespace MyApp.Server.Controllers;
 
-[Authorize(Roles = Roles.Admin + "," + Roles.User)]
+[Authorize(Policy = Policies.Items)]
 [ApiController]
 [Route("api/[controller]")]
 public class UnitsController(AppDbContext db, UnitCatalog units) : ControllerBase

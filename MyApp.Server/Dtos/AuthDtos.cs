@@ -1,11 +1,28 @@
 using System.ComponentModel.DataAnnotations;
+using MyApp.Server.Models;
 
 namespace MyApp.Server.Dtos;
 
-public record UserDto(int Id, string Username, string FullName, string Role, bool IsActive);
+public record UserDto(
+    int Id,
+    string Username,
+    string FullName,
+    string Role,
+    bool IsActive,
+    SupplierAccess SupplierAccess,
+    bool CanUseItems);
 
 // Login kiya hua user. Super Admin ki CompanyName null hoti hai.
-public record SessionDto(int Id, string Username, string FullName, string Role, string? CompanyName, string? LogoUrl);
+public record SessionDto(
+    int Id,
+    string Username,
+    string FullName,
+    string Role,
+    string? CompanyName,
+    string? LogoUrl,
+    SupplierAccess SupplierAccess,
+    bool CanUseItems,
+    string? Theme);
 
 // SetupNeeded = abhi koi Super Admin nahi bana hai
 public record AuthStatusDto(bool SetupNeeded, SessionDto? User);
@@ -17,6 +34,13 @@ public class LoginDto
 
     [Required, StringLength(100)]
     public string Password { get; set; } = "";
+}
+
+// Nayi theme jodni ho to Angular ki theme.ts aur styles.css mein bhi jodna
+public class ThemeDto
+{
+    [AllowedValues("green", "blue", "purple", "copper", "graphite")]
+    public string Theme { get; set; } = "";
 }
 
 public class SetupDto

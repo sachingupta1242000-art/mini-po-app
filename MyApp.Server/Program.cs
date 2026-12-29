@@ -1,10 +1,9 @@
-using System.Security.Claims;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MyApp.Server.Data;
 using MyApp.Server.Models;
+using MyApp.Server.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,23 +25,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Strict;
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
-        // Har request par check: user aur company Active hain, role aur company wahi hain? Warna turant logout.
-        options.Events.OnValidatePrincipal = async context =>
-        {
-            var userId = context.Principal?.GetUserId();
-            var companyId = context.Principal?.GetCompanyId();
-            var role = context.Principal?.FindFirstValue(ClaimTypes.Role);
-            var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
-
-            var valid = await db.Users.AnyAsync(u =>
-                u.Id == userId && u.IsActive && u.Role == role && u.CompanyId == companyId &&
-                (u.Role == Roles.SuperAdmin || u.Company!.IsActive));
-            if (!valid)
-            {
-                context.RejectPrincipal();
-                await context.HttpContext.SignOutAsync();
-            }
-        };
+        options.Events.OnValidatePrincipal = LoginCheck.Validate;
         // API hai, isliye login page par bhejne ki jagah 401 / 403 dete hain
         options.Events.OnRedirectToLogin = context =>
         {
@@ -55,6 +38,12 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
             return Task.CompletedTask;
         };
     });
+
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(Policies.Suppliers, policy => policy.RequireClaim(
+        ClaimsPrincipalExtensions.SupplierAccessClaim, nameof(SupplierAccess.Own), nameof(SupplierAccess.All)))
+    .AddPolicy(Policies.Items, policy => policy.RequireClaim(
+        ClaimsPrincipalExtensions.ItemsClaim, bool.TrueString));
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

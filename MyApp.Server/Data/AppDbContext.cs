@@ -85,6 +85,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, CurrentUser cu
 
             // Purane users migration ke baad bhi Active rahenge
             user.Property(u => u.IsActive).HasDefaultValue(true);
+            user.Property(u => u.CanUseItems).HasDefaultValue(true);
+            user.Property(u => u.Theme).HasMaxLength(20);
         });
     }
 }

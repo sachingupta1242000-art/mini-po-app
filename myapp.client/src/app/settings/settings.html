@@ -1,0 +1,78 @@
+<h1>{{ 'settings' | t }}</h1>
+
+<section>
+  <h2>{{ 'theme' | t }}</h2>
+  <p class="muted">{{ 'themeHint' | t }}</p>
+
+  <div class="themes">
+    @for (item of themes; track item.id) {
+      <button class="theme" type="button" [attr.data-theme]="item.id" [attr.aria-pressed]="theme.current() === item.id" (click)="chooseTheme(item.id)">
+        <!-- Chhota sa preview: sidebar, active menu, button -->
+        <span class="preview">
+          <span class="side"></span>
+          <span class="bar"></span>
+        </span>
+        <span class="theme-name">
+          {{ item.text | t }}
+          @if (theme.current() === item.id) {
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+          }
+        </span>
+      </button>
+    }
+  </div>
+</section>
+
+@if (isAdmin) {
+  <section>
+    <h2>{{ 'userAccess' | t }}</h2>
+    <p class="muted">{{ 'userAccessHint' | t }}</p>
+
+    @if (error(); as key) {
+      <p class="error" role="alert">{{ key | t }}</p>
+    } @else if (loading()) {
+      <p>{{ 'loading' | t }}</p>
+    } @else {
+      <div class="card table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ 'fullName' | t }}</th>
+              <th>{{ 'role' | t }}</th>
+              <th>{{ 'suppliers' | t }}</th>
+              <th>{{ 'items' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of users(); track user.id) {
+              <tr>
+                <td class="name">{{ user.fullName }}</td>
+                @if (user.role === 'Admin') {
+                  <td>{{ 'roleAdmin' | t }}</td>
+                  <td>{{ 'fullAccess' | t }}</td>
+                  <td>{{ 'fullAccess' | t }}</td>
+                } @else {
+                  <td>{{ 'roleUser' | t }}</td>
+                  <td>
+                    <select #box [attr.aria-label]="('suppliers' | t) + ': ' + user.fullName" [disabled]="savingId() === user.id" (change)="setSuppliers(user, box)">
+                      @for (option of accessOptions; track option.value) {
+                        <option [value]="option.value" [selected]="option.value === user.supplierAccess">{{ option.text | t }}</option>
+                      }
+                    </select>
+                  </td>
+                  <td>
+                    <button class="switch" type="button" role="switch" [attr.aria-checked]="user.canUseItems" [attr.aria-label]="('items' | t) + ': ' + user.fullName"
+                      [disabled]="savingId() === user.id" (click)="toggleItems(user)">
+                      <span class="track"></span>
+                      {{ (user.canUseItems ? 'allowed' : 'accessNone') | t }}
+                    </button>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+}

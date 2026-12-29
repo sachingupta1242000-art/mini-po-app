@@ -13,10 +13,12 @@ Built with **Angular 22**, **ASP.NET Core (.NET 10)**, **Entity Framework Core**
   |---|---|
   | Super Admin | Adds, edits and deactivates client companies |
   | Admin | Manages the users, items and all suppliers of their own company |
-  | User | Manages the suppliers they added and the company's items |
+  | User | Manages the suppliers they added and the company's items, within the access the Admin allows |
 
 - **Suppliers:** list, search, add, edit and delete, with phone, email and GST number validation
 - **Item master:** code, name, unit, rate and GST %, shared across the company, with codes unique per company
+- **User access settings:** the Admin decides per user who can open Suppliers and Items, and whether a user sees only their own suppliers or all of them
+- **Color themes:** five themes, saved per user
 - **Company logo:** upload with preview, resized in the browser before saving
 - **Languages:** English, Hindi and Marathi, switchable at any time
 - **Notifications:** a bell with an unread count for recent actions (stored in the browser)
@@ -26,7 +28,7 @@ Built with **Angular 22**, **ASP.NET Core (.NET 10)**, **Entity Framework Core**
 
 - **Tenant isolation in one place.** An EF Core global query filter in `AppDbContext` limits every supplier and item query to the logged-in user's company. The company id always comes from the login, never from the request.
 - **HttpOnly cookie instead of a token in `localStorage`.** Angular and the API run on the same site, so JavaScript never needs to read the login cookie.
-- **Login is checked on every request.** Deactivating a user or a company blocks access immediately.
+- **Login and access are checked on every request.** Deactivating a user or changing their access takes effect immediately, in the API as well as the menu.
 - **DTOs instead of entities in the API.** Clients can only send and see the fields the API allows.
 - **Logos in their own table.** Loading a company or logging in does not read image data.
 
@@ -38,6 +40,7 @@ MyApp.Server/        ASP.NET Core Web API
   Data/              DbContext and current user
   Dtos/              Request and response models with validation
   Models/            Database entities
+  Security/          Login check and access policies
   Migrations/        EF Core migrations
 
 myapp.client/        Angular app
@@ -46,6 +49,7 @@ myapp.client/        Angular app
   src/app/users/       Company Admin pages
   src/app/suppliers/   Supplier pages
   src/app/items/       Item master pages
+  src/app/settings/    Color themes and user access
   src/app/i18n/        Translations
 ```
 

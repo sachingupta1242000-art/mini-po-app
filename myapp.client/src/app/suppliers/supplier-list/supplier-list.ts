@@ -17,8 +17,8 @@ export class SupplierList implements OnInit {
   private readonly alerts = inject(Alerts);
   private readonly notifications = inject(Notifications);
 
-  // Admin ko poori company ka data dikhta hai, isliye ye bhi ki kisne joda
-  readonly showOwner = inject(Auth).user()?.role === 'Admin';
+  // Jise saare suppliers dikhte hain, use ye bhi dikhao ki kisne joda
+  readonly showOwner = inject(Auth).user()?.supplierAccess === 'All';
 
   readonly suppliers = signal<Supplier[]>([]);
   readonly loading = signal(false);

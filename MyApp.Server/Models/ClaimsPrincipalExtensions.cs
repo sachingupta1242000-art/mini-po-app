@@ -5,6 +5,8 @@ namespace MyApp.Server.Models;
 public static class ClaimsPrincipalExtensions
 {
     public const string CompanyIdClaim = "CompanyId";
+    public const string SupplierAccessClaim = "SupplierAccess";
+    public const string ItemsClaim = "CanUseItems";
 
     // Login user ki Id cookie se nikalta hai. Login na ho to null.
     public static int? GetUserId(this ClaimsPrincipal principal) =>
@@ -13,4 +15,9 @@ public static class ClaimsPrincipalExtensions
     // Login user ki company. Super Admin ke liye null.
     public static int? GetCompanyId(this ClaimsPrincipal principal) =>
         int.TryParse(principal.FindFirstValue(CompanyIdClaim), out var id) ? id : null;
+
+    public static SupplierAccess GetSupplierAccess(this ClaimsPrincipal principal) =>
+        Enum.TryParse<SupplierAccess>(principal.FindFirstValue(SupplierAccessClaim), out var access)
+            ? access
+            : SupplierAccess.None;
 }

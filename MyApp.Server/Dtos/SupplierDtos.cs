@@ -12,7 +12,8 @@ public record SupplierDto(
     string? GstNumber,
     string? City,
     bool IsActive,
-    string? OwnerName);
+    string? OwnerName,
+    bool CanEdit);
 
 // Angular se API ko aane wala data (Add aur Edit dono ke liye)
 public class SaveSupplierDto

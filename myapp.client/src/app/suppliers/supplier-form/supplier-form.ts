@@ -43,6 +43,10 @@ export class SupplierForm implements OnInit {
 
     this.service.getById(this.id).subscribe({
       next: (s) => {
+        if (!s.canEdit) {
+          this.error.set('noAccess');
+          return;
+        }
         this.form.setValue({
           name: s.name,
           contactPerson: s.contactPerson ?? '',

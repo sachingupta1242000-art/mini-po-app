@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { SupplierAccess } from '../auth/auth';
 
 // Company Admin sirf Admin aur User bana sakta hai
 export interface User {
@@ -8,7 +9,11 @@ export interface User {
   fullName: string;
   role: 'Admin' | 'User';
   isActive: boolean;
+  supplierAccess: SupplierAccess;
+  canUseItems: boolean;
 }
+
+export type UserAccess = Pick<User, 'supplierAccess' | 'canUseItems'>;
 
 export interface CreateUser {
   fullName: string;
@@ -43,5 +48,9 @@ export class UserService {
 
   update(id: number, user: UpdateUser) {
     return this.http.put<void>(`${this.url}/${id}`, user);
+  }
+
+  updateAccess(id: number, access: UserAccess) {
+    return this.http.put<void>(`${this.url}/${id}/access`, access);
   }
 }

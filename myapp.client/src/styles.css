@@ -1,16 +1,62 @@
-/* Poori app ki common styles. Theme badalna ho to sirf ye colors badlo. */
+/* Poori app ki common styles */
 :root {
+  --text: #1c2b27;
+  --muted: #5d6d68;
+  --danger: #b3261e;
+  --danger-light: #fbeae9;
+}
+
+/* Color themes. User Settings page se chunta hai, naam <html data-theme="..."> mein lagta hai.
+   Settings ke preview bhi inhi rules se apna color lete hain. */
+:root,
+[data-theme="green"] {
   --primary: #1f6f54;
   --primary-dark: #175641;
   --primary-light: #e3f1eb;
   --sidebar: #16302b;
   --accent: #e8b23a;
-  --text: #1c2b27;
-  --muted: #5d6d68;
   --border: #dbe2de;
   --page: #f3f5f2;
-  --danger: #b3261e;
-  --danger-light: #fbeae9;
+}
+
+[data-theme="blue"] {
+  --primary: #1d5fbf;
+  --primary-dark: #174c99;
+  --primary-light: #e6effb;
+  --sidebar: #14233b;
+  --accent: #f0a83c;
+  --border: #d9e0ea;
+  --page: #f2f5f9;
+}
+
+[data-theme="purple"] {
+  --primary: #7a3f94;
+  --primary-dark: #5f3074;
+  --primary-light: #f3e9f7;
+  --sidebar: #2a1a35;
+  --accent: #e6b54a;
+  --border: #e3dbe7;
+  --page: #f7f4f8;
+}
+
+[data-theme="copper"] {
+  --primary: #96500f;
+  --primary-dark: #763e0a;
+  --primary-light: #f9ecdf;
+  --sidebar: #33200f;
+  --accent: #5fb3a3;
+  --border: #e8ddd2;
+  --page: #f8f5f1;
+}
+
+[data-theme="graphite"] {
+  --primary: #3f4d5c;
+  --primary-dark: #2f3a46;
+  --primary-light: #e8ecf0;
+  --sidebar: #1e252c;
+  --accent: #d98e4a;
+  --border: #dce0e4;
+  --page: #f3f4f6;
 }
 
 * {

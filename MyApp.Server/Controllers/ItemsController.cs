@@ -5,11 +5,12 @@ using Microsoft.EntityFrameworkCore;
 using MyApp.Server.Data;
 using MyApp.Server.Dtos;
 using MyApp.Server.Models;
+using MyApp.Server.Security;
 
 namespace MyApp.Server.Controllers;
 
 // Company ka filter AppDbContext khud lagata hai, isliye yahan db.Items = sirf apni company ke items
-[Authorize(Roles = Roles.Admin + "," + Roles.User)]
+[Authorize(Policy = Policies.Items)]
 [ApiController]
 [Route("api/[controller]")]
 public class ItemsController(AppDbContext db, UnitCatalog units) : ControllerBase

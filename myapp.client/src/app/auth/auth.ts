@@ -2,8 +2,10 @@ import { HttpClient, HttpErrorResponse, HttpInterceptorFn } from '@angular/commo
 import { Injectable, inject, signal } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { firstValueFrom, retry, tap } from 'rxjs';
+import { Alerts } from '../alerts';
 import { TextKey } from '../i18n/texts';
 import { Notifications } from '../notifications';
+import { ThemeService } from '../settings/theme';
 
 export type Role = 'SuperAdmin' | 'Admin' | 'User';
 
@@ -21,7 +23,22 @@ export interface SessionUser {
   role: Role;
   companyName: string | null;
   logoUrl: string | null;
+  supplierAccess: SupplierAccess;
+  canUseItems: boolean;
+  theme: string | null;
 }
+
+// Own: sirf apne, All: company ke saare dekh sakta hai, None: page band
+export type SupplierAccess = 'Own' | 'All' | 'None';
+
+// Kaun sa page kise dikhega. Menu aur route guard dono yahi use karte hain.
+export const can = {
+  companies: (user: SessionUser) => user.role === 'SuperAdmin',
+  suppliers: (user: SessionUser) => user.supplierAccess !== 'None',
+  items: (user: SessionUser) => user.canUseItems,
+  users: (user: SessionUser) => user.role === 'Admin',
+  everyone: () => true,
+};
 
 interface AuthStatus {
   setupNeeded: boolean;
@@ -32,6 +49,7 @@ interface AuthStatus {
 export class Auth {
   private readonly http = inject(HttpClient);
   private readonly notifications = inject(Notifications);
+  private readonly theme = inject(ThemeService);
 
   readonly user = signal<SessionUser | null>(null);
   readonly setupNeeded = signal(false);
@@ -40,7 +58,16 @@ export class Auth {
 
   // Login ke baad pehla page
   homeUrl() {
-    return this.user()?.role === 'SuperAdmin' ? '/companies' : '/suppliers';
+    const user = this.user();
+    if (!user) return '/login';
+    if (can.companies(user)) return '/companies';
+    if (can.suppliers(user)) return '/suppliers';
+    return can.items(user) ? '/items' : '/settings';
+  }
+
+  private setUser(user: SessionUser) {
+    this.user.set(user);
+    this.theme.apply(user.theme);
   }
 
   // App khulte hi server se poochta hai ki kaun login hai.
@@ -50,7 +77,8 @@ export class Auth {
       const status = await firstValueFrom(
         this.http.get<AuthStatus>('/api/auth/status').pipe(retry({ count: 10, delay: 2000 }))
       );
-      this.user.set(status.user);
+      if (status.user) this.setUser(status.user);
+      else this.user.set(null);
       this.setupNeeded.set(status.setupNeeded);
       this.serverDown.set(false);
     } catch {
@@ -64,7 +92,7 @@ export class Auth {
       tap((u) => {
         // Pichhle user ki notifications naye user ko na dikhein
         this.notifications.clear();
-        this.user.set(u);
+        this.setUser(u);
       })
     );
   }
@@ -72,7 +100,7 @@ export class Auth {
   setup(fullName: string, username: string, password: string) {
     return this.http.post<SessionUser>('/api/auth/setup', { fullName, username, password }).pipe(
       tap((u) => {
-        this.user.set(u);
+        this.setUser(u);
         this.setupNeeded.set(false);
       })
     );
@@ -88,15 +116,15 @@ export class Auth {
   }
 }
 
-// Login na ho to login page. Role na mile to us user ke home page par.
+// Login na ho to login page. Access na ho to us user ke home page par.
 // Asli suraksha API par hai, ye sirf page chhupata hai.
-export const allow = (...roles: Role[]): CanActivateFn => async () => {
+export const allow = (check: (user: SessionUser) => boolean): CanActivateFn => async () => {
   const auth = inject(Auth);
   const router = inject(Router);
   if (!auth.ready()) await auth.load();
   const user = auth.user();
   if (!user) return router.createUrlTree(['/login']);
-  return roles.includes(user.role) ? true : router.createUrlTree([auth.homeUrl()]);
+  return check(user) ? true : router.createUrlTree([auth.homeUrl()]);
 };
 
 // Login page: pehle se login ho to seedha home page par
@@ -107,16 +135,25 @@ export const guestGuard: CanActivateFn = async () => {
   return auth.user() ? router.createUrlTree([auth.homeUrl()]) : true;
 };
 
-// Login ka time khatam ho jaye (401) to login page par le jata hai
+// 401: login ka time khatam, login page par le jata hai
+// 403: Admin ne access badal diya, menu taaza karke home page par le jata hai
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const auth = inject(Auth);
   const router = inject(Router);
+  const alerts = inject(Alerts);
   return next(request).pipe(
     tap({
       error: (e: HttpErrorResponse) => {
-        if (e.status === 401 && !request.url.startsWith('/api/auth/')) {
+        if (request.url.startsWith('/api/auth/')) return;
+        if (e.status === 401) {
           auth.user.set(null);
           router.navigate(['/login']);
+        }
+        if (e.status === 403) {
+          auth.load().then(() => {
+            router.navigate([auth.homeUrl()]);
+            alerts.error('noAccess');
+          });
         }
       },
     })

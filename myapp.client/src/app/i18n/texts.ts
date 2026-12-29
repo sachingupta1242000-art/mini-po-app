@@ -218,6 +218,19 @@ const en = {
   remove: 'Remove',
   chainSaved: 'Approval chain updated',
   chainError: 'The approval chain could not be saved.',
+  orderSeries: 'PO number series',
+  orderSeriesHint: 'Applies to new purchase orders. Existing numbers do not change.',
+  prefix: 'Prefix',
+  suffix: 'Suffix',
+  digits: 'Digits',
+  nextNumber: 'Next number',
+  preview: 'Next PO will be',
+  affixError: 'Use up to 15 letters, numbers, spaces or / - _ .',
+  digitsError: 'Enter a number from 1 to 8.',
+  nextNumberError: 'Enter a whole number of 1 or more.',
+  seriesSaved: 'PO number series updated',
+  seriesError: 'The PO number series could not be saved.',
+  seriesUsed: '"{name}" already exists. Choose another next number, prefix or suffix.',
 };
 
 export type TextKey = keyof typeof en;
@@ -441,6 +454,19 @@ const hi: Record<TextKey, string> = {
   remove: 'हटाएँ',
   chainSaved: 'अप्रूवल चेन अपडेट हुई',
   chainError: 'अप्रूवल चेन सेव नहीं हुई।',
+  orderSeries: 'PO नंबर सीरीज़',
+  orderSeriesHint: 'नए परचेज़ ऑर्डर पर लागू होगा। पुराने नंबर नहीं बदलेंगे।',
+  prefix: 'प्रीफ़िक्स',
+  suffix: 'सफ़िक्स',
+  digits: 'अंक',
+  nextNumber: 'अगला नंबर',
+  preview: 'अगला PO होगा',
+  affixError: 'अधिकतम 15 अक्षर: A-Z, अंक, स्पेस या / - _ .',
+  digitsError: '1 से 8 तक का अंक डालें।',
+  nextNumberError: '1 या उससे बड़ा पूरा अंक डालें।',
+  seriesSaved: 'PO नंबर सीरीज़ अपडेट हुई',
+  seriesError: 'PO नंबर सीरीज़ सेव नहीं हुई।',
+  seriesUsed: '"{name}" पहले से है। दूसरा अगला नंबर, प्रीफ़िक्स या सफ़िक्स चुनें।',
 };
 
 const mr: Record<TextKey, string> = {
@@ -662,6 +688,19 @@ const mr: Record<TextKey, string> = {
   remove: 'काढा',
   chainSaved: 'मंजुरी साखळी अपडेट झाली',
   chainError: 'मंजुरी साखळी जतन झाली नाही.',
+  orderSeries: 'PO क्रमांक मालिका',
+  orderSeriesHint: 'नवीन खरेदी ऑर्डरला लागू होईल. जुने क्रमांक बदलणार नाहीत.',
+  prefix: 'प्रीफिक्स',
+  suffix: 'सफिक्स',
+  digits: 'अंक',
+  nextNumber: 'पुढील क्रमांक',
+  preview: 'पुढील PO असेल',
+  affixError: 'जास्तीत जास्त 15 अक्षरे: A-Z, अंक, स्पेस किंवा / - _ .',
+  digitsError: '1 ते 8 मधील अंक टाका.',
+  nextNumberError: '1 किंवा त्याहून मोठी पूर्ण संख्या टाका.',
+  seriesSaved: 'PO क्रमांक मालिका अपडेट झाली',
+  seriesError: 'PO क्रमांक मालिका जतन झाली नाही.',
+  seriesUsed: '"{name}" आधीच आहे. दुसरा पुढील क्रमांक, प्रीफिक्स किंवा सफिक्स निवडा.',
 };
 
 export const texts = { en, hi, mr };

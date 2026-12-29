@@ -1,0 +1,48 @@
+@if (error(); as key) {
+  <p class="error" role="alert">{{ key | t }}</p>
+} @else if (!ready()) {
+  <p>{{ 'loading' | t }}</p>
+} @else {
+  <form class="card" [formGroup]="form" (ngSubmit)="save()">
+    <div class="fields">
+      <div class="field">
+        <label for="prefix">{{ 'prefix' | t }}</label>
+        <input id="prefix" formControlName="prefix" maxlength="15" placeholder="PO/" [attr.aria-invalid]="form.controls.prefix.invalid">
+        @if (form.controls.prefix.invalid) {
+          <small class="error">{{ 'affixError' | t }}</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="nextNumber">{{ 'nextNumber' | t }}</label>
+        <input id="nextNumber" formControlName="nextNumber" type="number" min="1" step="1" [attr.aria-invalid]="form.controls.nextNumber.invalid">
+        @if (form.controls.nextNumber.invalid) {
+          <small class="error">{{ 'nextNumberError' | t }}</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="digits">{{ 'digits' | t }}</label>
+        <input id="digits" formControlName="digits" type="number" min="1" max="8" step="1" [attr.aria-invalid]="form.controls.digits.invalid">
+        @if (form.controls.digits.invalid) {
+          <small class="error">{{ 'digitsError' | t }}</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="suffix">{{ 'suffix' | t }}</label>
+        <input id="suffix" formControlName="suffix" maxlength="15" placeholder="/26-27" [attr.aria-invalid]="form.controls.suffix.invalid">
+        @if (form.controls.suffix.invalid) {
+          <small class="error">{{ 'affixError' | t }}</small>
+        }
+      </div>
+    </div>
+
+    <div class="buttons">
+      <button class="primary" type="submit" [disabled]="saving() || form.invalid">{{ (saving() ? 'saving' : 'save') | t }}</button>
+      @if (form.valid) {
+        <span class="preview">{{ 'preview' | t }}: <strong>{{ preview() }}</strong></span>
+      }
+    </div>
+  </form>
+}

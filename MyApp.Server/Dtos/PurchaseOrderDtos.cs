@@ -6,13 +6,14 @@ namespace MyApp.Server.Dtos;
 // List page ki ek row
 public record PurchaseOrderRowDto(
     int Id,
-    int Number,
+    string Code,
     DateOnly Date,
     string? SupplierName,
     string? OwnerName,
     decimal Total,
     PurchaseOrderStatus Status,
-    string? WaitingFor);
+    string? WaitingFor,
+    bool CanEdit);
 
 public record PurchaseOrderLineDto(
     int ItemId, string ItemCode, string ItemName, string Unit,
@@ -26,7 +27,7 @@ public record PurchaseOrderSupplierDto(int Id, string Name, string Phone, string
 // Can... = login user abhi kya kar sakta hai. Angular isi se buttons dikhata hai.
 public record PurchaseOrderDto(
     int Id,
-    int Number,
+    string Code,
     DateOnly Date,
     PurchaseOrderSupplierDto Supplier,
     string OwnerName,
@@ -77,6 +78,22 @@ public class RejectDto
 {
     [Required, StringLength(200)]
     public string Reason { get; set; } = "";
+}
+
+// Settings page: PO number ka format
+public class OrderSeriesDto
+{
+    [StringLength(15), RegularExpression("^[A-Za-z0-9/_. -]*$")]
+    public string? Prefix { get; set; }
+
+    [StringLength(15), RegularExpression("^[A-Za-z0-9/_. -]*$")]
+    public string? Suffix { get; set; }
+
+    [Range(1, 8)]
+    public int Digits { get; set; }
+
+    [Range(1, 99999999)]
+    public int NextNumber { get; set; }
 }
 
 public record ApproverDto(int UserId, string FullName, bool IsActive);

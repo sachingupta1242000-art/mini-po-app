@@ -18,6 +18,7 @@ Built with **Angular 22**, **ASP.NET Core (.NET 10)**, **Entity Framework Core**
 - **Suppliers:** list, search, add, edit and delete, with phone, email and GST number validation
 - **Purchase orders:** several items per order, GST and totals calculated on the server, search, status filter and a print view
 - **Approval chain:** the Admin chooses the approvers and their order. Each one approves or rejects with a reason, and a rejected order can be corrected and sent again
+- **PO number series:** each company sets its own prefix, suffix, digits and next number, for example `ABC/PO/001/26-27`
 - **Item master:** code, name, unit, rate and GST %, shared across the company, with codes unique per company
 - **User access settings:** the Admin decides per user who can open Suppliers, Items and Purchase orders, and whether a user sees only their own records or all of them
 - **Color themes:** five themes, saved per user

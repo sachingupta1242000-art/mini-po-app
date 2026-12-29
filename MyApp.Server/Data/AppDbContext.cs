@@ -24,6 +24,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, CurrentUser cu
             company.Property(c => c.GstNumber).HasMaxLength(15);
             company.Property(c => c.Phone).HasMaxLength(10);
             company.HasIndex(c => c.Name).IsUnique();
+            company.Property(c => c.OrderPrefix).HasMaxLength(15).HasDefaultValue("PO-");
+            company.Property(c => c.OrderSuffix).HasMaxLength(15).HasDefaultValue("");
+            company.Property(c => c.OrderDigits).HasDefaultValue(4);
         });
 
         modelBuilder.Entity<CompanyLogo>(logo =>
@@ -94,7 +97,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, CurrentUser cu
             order.Property(p => p.SubTotal).HasPrecision(18, 2);
             order.Property(p => p.GstTotal).HasPrecision(18, 2);
             order.Property(p => p.Total).HasPrecision(18, 2);
-            order.HasIndex(p => new { p.CompanyId, p.Number }).IsUnique();
+            order.Property(p => p.Code).HasMaxLength(40);
+            order.HasIndex(p => new { p.CompanyId, p.Code }).IsUnique();
         });
 
         modelBuilder.Entity<PurchaseOrderLine>(line =>

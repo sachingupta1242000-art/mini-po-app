@@ -1,7 +1,9 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { Alerts } from '../../alerts';
 import { Auth, can } from '../../auth/auth';
 import { TextKey } from '../../i18n/texts';
-import { OrderRow, orderName, statusTexts } from '../purchase-order';
+import { Notifications } from '../../notifications';
+import { OrderRow, statusTexts } from '../purchase-order';
 import { PurchaseOrderService } from '../purchase-order-service';
 
 @Component({
@@ -12,10 +14,11 @@ import { PurchaseOrderService } from '../purchase-order-service';
 })
 export class OrderList implements OnInit {
   private readonly service = inject(PurchaseOrderService);
+  private readonly alerts = inject(Alerts);
+  private readonly notifications = inject(Notifications);
   private readonly user = inject(Auth).user();
 
   readonly canCreate = !!this.user && can.createOrders(this.user);
-  readonly orderName = orderName;
   readonly statusTexts = statusTexts;
   readonly filters: { value: string; text: TextKey }[] = [
     { value: '', text: 'allOrders' },
@@ -47,6 +50,19 @@ export class OrderList implements OnInit {
         this.error.set('ordersError');
         this.loading.set(false);
       },
+    });
+  }
+
+  async remove(order: OrderRow) {
+    if (!(await this.alerts.confirmDelete(order.code))) return;
+
+    this.service.delete(order.id).subscribe({
+      next: () => {
+        this.orders.update((list) => list.filter((o) => o.id !== order.id));
+        this.alerts.success('orderDeleted', order.code);
+        this.notifications.add('orderDeleted', order.code);
+      },
+      error: () => this.alerts.error('deleteError', order.code),
     });
   }
 }

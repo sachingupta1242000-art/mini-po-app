@@ -11,7 +11,7 @@ namespace MyApp.Server.Controllers;
 [Authorize(Roles = Roles.Admin + "," + Roles.User)]
 [ApiController]
 [Route("api/purchase-orders")]
-public class PurchaseOrdersController(AppDbContext db) : ControllerBase
+public class PurchaseOrdersController(AppDbContext db, OrderSeries series) : ControllerBase
 {
     // Kaun se PO dikhenge: access ke hisaab se, aur jis par user approver hai wo hamesha.
     // Company ka filter AppDbContext khud lagata hai.
@@ -60,21 +60,28 @@ public class PurchaseOrdersController(AppDbContext db) : ControllerBase
         if (!string.IsNullOrWhiteSpace(search))
         {
             var text = search.Trim();
-            // "PO-0012" ya "12", dono se PO number 12 milta hai
+            // Purane PO mein Code nahi hai, unke liye "PO-0012" ya "12" se number nikalte hain
             var digits = text.StartsWith("PO-", StringComparison.OrdinalIgnoreCase) ? text[3..] : text;
             var number = int.TryParse(digits, out var parsed) ? parsed : 0;
             query = query.Where(p =>
-                p.Number == number || db.Suppliers.Any(s => s.Id == p.SupplierId && s.Name.Contains(text)));
+                (p.Code != null && p.Code.Contains(text)) || (p.Code == null && p.Number == number) ||
+                db.Suppliers.Any(s => s.Id == p.SupplierId && s.Name.Contains(text)));
         }
 
+        var me = User.GetUserId();
+        var isAdmin = User.IsInRole(Roles.Admin);
+        var canCreate = User.GetPurchaseOrderAccess() != PurchaseOrderAccess.None;
+
         return await query
-            .OrderByDescending(p => p.Number)
+            .OrderByDescending(p => p.Id)
             .Select(p => new PurchaseOrderRowDto(
-                p.Id, p.Number, p.Date,
+                p.Id, PurchaseOrder.DisplayCode(p.Code, p.Number), p.Date,
                 db.Suppliers.Where(s => s.Id == p.SupplierId).Select(s => s.Name).FirstOrDefault(),
                 db.Users.Where(u => u.Id == p.OwnerId).Select(u => u.FullName).FirstOrDefault(),
                 p.Total, p.Status,
-                db.Users.Where(u => u.Id == p.CurrentApproverId).Select(u => u.FullName).FirstOrDefault()))
+                db.Users.Where(u => u.Id == p.CurrentApproverId).Select(u => u.FullName).FirstOrDefault(),
+                canCreate && (isAdmin || p.OwnerId == me) &&
+                (p.Status == PurchaseOrderStatus.Draft || p.Status == PurchaseOrderStatus.Rejected)))
             .ToListAsync();
     }
 
@@ -104,7 +111,7 @@ public class PurchaseOrdersController(AppDbContext db) : ControllerBase
                         (User.IsInRole(Roles.Admin) || order.OwnerId == userId);
 
         return new PurchaseOrderDto(
-            order.Id, order.Number, order.Date, supplier!, names[order.OwnerId], order.Notes, order.Status,
+            order.Id, PurchaseOrder.DisplayCode(order.Code, order.Number), order.Date, supplier!, names[order.OwnerId], order.Notes, order.Status,
             order.SubTotal, order.GstTotal, order.Total,
             order.Lines.OrderBy(l => l.Id).Select(l => new PurchaseOrderLineDto(
                 l.ItemId, l.ItemCode, l.ItemName, l.Unit, l.Quantity, l.Rate, l.GstPercent, l.Amount, l.GstAmount)).ToList(),
@@ -143,13 +150,11 @@ public class PurchaseOrdersController(AppDbContext db) : ControllerBase
         };
         if (!await CopyValues(dto, order, null)) return BadRequest();
 
-        var last = await db.PurchaseOrders.OrderByDescending(p => p.Number).Select(p => p.Number).FirstOrDefaultAsync();
-        order.Number = last + 1;
-
+        await series.Assign(order);
         db.PurchaseOrders.Add(order);
         await db.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetById), new { id = order.Id }, new { order.Id, order.Number });
+        return CreatedAtAction(nameof(GetById), new { id = order.Id }, new { order.Id, Code = PurchaseOrder.DisplayCode(order.Code, order.Number) });
     }
 
     // PUT api/purchase-orders/5 : sirf Draft ya Rejected
@@ -169,7 +174,7 @@ public class PurchaseOrdersController(AppDbContext db) : ControllerBase
         order.Approvals.Clear();
         await db.SaveChangesAsync();
 
-        return Ok(new { order.Id, order.Number });
+        return Ok(new { order.Id, Code = PurchaseOrder.DisplayCode(order.Code, order.Number) });
     }
 
     // DELETE api/purchase-orders/5 : sirf Draft ya Rejected

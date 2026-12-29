@@ -134,6 +134,28 @@ namespace MyApp.Server.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<int>("OrderDigits")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(4);
+
+                    b.Property<int?>("OrderNextNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("OrderPrefix")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)")
+                        .HasDefaultValue("PO-");
+
+                    b.Property<string>("OrderSuffix")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)")
+                        .HasDefaultValue("");
+
                     b.Property<string>("Phone")
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
@@ -221,6 +243,10 @@ namespace MyApp.Server.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Code")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
                     b.Property<int>("CompanyId")
                         .HasColumnType("int");
 
@@ -269,8 +295,9 @@ namespace MyApp.Server.Migrations
 
                     b.HasIndex("SupplierId");
 
-                    b.HasIndex("CompanyId", "Number")
-                        .IsUnique();
+                    b.HasIndex("CompanyId", "Code")
+                        .IsUnique()
+                        .HasFilter("[Code] IS NOT NULL");
 
                     b.ToTable("PurchaseOrders");
                 });

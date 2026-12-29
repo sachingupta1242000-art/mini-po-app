@@ -7,7 +7,7 @@ import { forkJoin, of } from 'rxjs';
 import { Alerts } from '../../alerts';
 import { TextKey } from '../../i18n/texts';
 import { Notifications } from '../../notifications';
-import { ItemOption, OrderOptions, SaveOrder, orderName } from '../purchase-order';
+import { ItemOption, OrderOptions, SaveOrder } from '../purchase-order';
 import { PurchaseOrderService } from '../purchase-order-service';
 
 // Server bhi aise hi round karta hai. Yahan ka total sirf dikhane ke liye hai, asli server banata hai.
@@ -132,9 +132,8 @@ export class OrderForm implements OnInit {
     const request = this.id ? this.service.update(this.id, order) : this.service.create(order);
     request.subscribe({
       next: (saved) => {
-        const name = orderName(saved.number);
-        this.alerts.success('orderSaved', name);
-        this.notifications.add('orderSaved', name);
+        this.alerts.success('orderSaved', saved.code);
+        this.notifications.add('orderSaved', saved.code);
         this.router.navigate(['/purchase-orders', saved.id]);
       },
       error: (e: HttpErrorResponse) => {

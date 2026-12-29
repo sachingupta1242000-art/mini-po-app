@@ -34,7 +34,7 @@
         <strong>{{ auth.user()?.companyName }}</strong>
       </div>
       <div class="title">
-        <h1>{{ orderName(order.number) }}</h1>
+        <h1>{{ order.code }}</h1>
         <span class="status {{ order.status }}">{{ statusTexts[order.status] | t }}</span>
       </div>
     </header>

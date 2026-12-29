@@ -12,13 +12,14 @@ export const statusTexts: Record<OrderStatus | 'Pending', TextKey> = {
 
 export interface OrderRow {
   id: number;
-  number: number;
+  code: string;
   date: string;
   supplierName: string;
   ownerName: string;
   total: number;
   status: OrderStatus;
   waitingFor: string | null;
+  canEdit: boolean;
 }
 
 export interface OrderLine {
@@ -43,7 +44,7 @@ export interface OrderApproval {
 
 export interface Order {
   id: number;
-  number: number;
+  code: string;
   date: string;
   supplier: { id: number; name: string; phone: string; gstNumber: string | null; city: string | null };
   ownerName: string;
@@ -82,8 +83,5 @@ export interface SaveOrder {
 
 export interface SavedOrder {
   id: number;
-  number: number;
+  code: string;
 }
-
-// 7 -> PO-0007
-export const orderName = (number: number) => 'PO-' + String(number).padStart(4, '0');

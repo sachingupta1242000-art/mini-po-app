@@ -37,18 +37,30 @@
           <th class="number">{{ 'total' | t }}</th>
           <th>{{ 'status' | t }}</th>
           <th>{{ 'waitingFor' | t }}</th>
+          <th>{{ 'actions' | t }}</th>
         </tr>
       </thead>
       <tbody>
         @for (order of orders(); track order.id) {
           <tr>
-            <td><a class="order-link" [routerLink]="['/purchase-orders', order.id]">{{ orderName(order.number) }}</a></td>
+            <td><a class="order-link" [routerLink]="['/purchase-orders', order.id]">{{ order.code }}</a></td>
             <td>{{ order.date | date: 'dd/MM/yyyy' }}</td>
             <td class="name">{{ order.supplierName }}</td>
             <td>{{ order.ownerName }}</td>
             <td class="number">{{ order.total | number: '1.2-2' : 'en-IN' }}</td>
             <td><span class="status {{ order.status }}">{{ statusTexts[order.status] | t }}</span></td>
             <td>{{ order.waitingFor || '-' }}</td>
+            <td class="actions">
+              <!-- Draft aur Rejected hi badal ya delete ho sakte hain -->
+              @if (order.canEdit) {
+                <a class="icon edit" [title]="'edit' | t" [attr.aria-label]="('edit' | t) + ': ' + order.code" [routerLink]="['/purchase-orders', order.id, 'edit']">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13 7l4 4" /></svg>
+                </a>
+                <button class="icon delete" type="button" [title]="'delete' | t" [attr.aria-label]="('delete' | t) + ': ' + order.code" (click)="remove(order)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /></svg>
+                </button>
+              }
+            </td>
           </tr>
         }
       </tbody>

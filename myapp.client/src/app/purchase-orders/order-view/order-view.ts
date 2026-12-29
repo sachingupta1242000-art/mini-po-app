@@ -6,7 +6,7 @@ import { Alerts } from '../../alerts';
 import { Auth } from '../../auth/auth';
 import { TextKey } from '../../i18n/texts';
 import { Notifications } from '../../notifications';
-import { Order, orderName, statusTexts } from '../purchase-order';
+import { Order, statusTexts } from '../purchase-order';
 import { PurchaseOrderService } from '../purchase-order-service';
 
 // Ek PO poora: details, approvals, aur us user ke buttons jo wo abhi kar sakta hai
@@ -24,7 +24,6 @@ export class OrderView implements OnInit {
   readonly auth = inject(Auth);
 
   private readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
-  readonly orderName = orderName;
   readonly statusTexts = statusTexts;
 
   readonly order = signal<Order | null>(null);
@@ -63,15 +62,14 @@ export class OrderView implements OnInit {
   }
 
   async remove(order: Order) {
-    const name = orderName(order.number);
-    if (!(await this.alerts.confirmDelete(name))) return;
+    if (!(await this.alerts.confirmDelete(order.code))) return;
 
     this.service.delete(this.id).subscribe({
       next: () => {
-        this.alerts.success('orderDeleted', name);
+        this.alerts.success('orderDeleted', order.code);
         this.router.navigate(['/purchase-orders']);
       },
-      error: () => this.alerts.error('deleteError', name),
+      error: () => this.alerts.error('deleteError', order.code),
     });
   }
 
@@ -80,7 +78,7 @@ export class OrderView implements OnInit {
   }
 
   private run(request: Observable<void>, message: TextKey) {
-    const name = orderName(this.order()!.number);
+    const name = this.order()!.code;
     this.busy.set(true);
 
     request.subscribe({

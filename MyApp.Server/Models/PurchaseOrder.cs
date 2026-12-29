@@ -16,8 +16,12 @@ public class PurchaseOrder
     public int Id { get; set; }
     public int CompanyId { get; set; }
 
-    // Har company ka apna 1, 2, 3... Screen par PO-0001 dikhta hai.
     public int Number { get; set; }
+
+    // Poora number, jaise PO/0001/26-27. Banate waqt save hota hai, isliye baad mein
+    // format badle to purane PO ka number nahi badalta. Is feature se pehle ke PO mein null.
+    public string? Code { get; set; }
+
     public DateOnly Date { get; set; }
     public int SupplierId { get; set; }
     public string? Notes { get; set; }
@@ -35,6 +39,12 @@ public class PurchaseOrder
 
     public List<PurchaseOrderLine> Lines { get; set; } = [];
     public List<PurchaseOrderApproval> Approvals { get; set; } = [];
+
+    public static string FormatCode(string prefix, int number, int digits, string suffix) =>
+        prefix + number.ToString().PadLeft(digits, '0') + suffix;
+
+    // Screen par dikhne wala number. Code na ho to purana format: PO-0001
+    public static string DisplayCode(string? code, int number) => code ?? FormatCode("PO-", number, 4, "");
 
     // Total hamesha server banata hai, Angular se aaya hua nahi maante
     public void SetLines(IEnumerable<PurchaseOrderLine> lines)

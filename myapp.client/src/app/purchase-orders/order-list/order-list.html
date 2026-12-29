@@ -1,0 +1,59 @@
+<div class="top">
+  <div>
+    <h1>{{ 'purchaseOrders' | t }}</h1>
+    <p class="muted">{{ 'purchaseOrdersHint' | t }}</p>
+  </div>
+  @if (canCreate) {
+    <a class="button primary" routerLink="/purchase-orders/new">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      {{ 'addOrder' | t }}
+    </a>
+  }
+</div>
+
+<form class="search" (submit)="$event.preventDefault(); load(searchBox.value, filterBox.value)">
+  <input #searchBox type="search" [attr.aria-label]="'orderSearchHint' | t" [placeholder]="'orderSearchHint' | t">
+  <select #filterBox [attr.aria-label]="'status' | t" (change)="load(searchBox.value, filterBox.value)">
+    @for (filter of filters; track filter.value) {
+      <option [value]="filter.value">{{ filter.text | t }}</option>
+    }
+  </select>
+  <button type="submit">{{ 'search' | t }}</button>
+</form>
+
+@if (error(); as key) {
+  <p class="error" role="alert">{{ key | t }}</p>
+} @else if (loading()) {
+  <p>{{ 'loading' | t }}</p>
+} @else if (orders().length) {
+  <div class="card table-box">
+    <table>
+      <thead>
+        <tr>
+          <th>{{ 'orderNumber' | t }}</th>
+          <th>{{ 'date' | t }}</th>
+          <th>{{ 'supplier' | t }}</th>
+          <th>{{ 'createdBy' | t }}</th>
+          <th class="number">{{ 'total' | t }}</th>
+          <th>{{ 'status' | t }}</th>
+          <th>{{ 'waitingFor' | t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (order of orders(); track order.id) {
+          <tr>
+            <td><a class="order-link" [routerLink]="['/purchase-orders', order.id]">{{ orderName(order.number) }}</a></td>
+            <td>{{ order.date | date: 'dd/MM/yyyy' }}</td>
+            <td class="name">{{ order.supplierName }}</td>
+            <td>{{ order.ownerName }}</td>
+            <td class="number">{{ order.total | number: '1.2-2' : 'en-IN' }}</td>
+            <td><span class="status {{ order.status }}">{{ statusTexts[order.status] | t }}</span></td>
+            <td>{{ order.waitingFor || '-' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <p class="card empty">{{ 'noOrders' | t }}</p>
+}

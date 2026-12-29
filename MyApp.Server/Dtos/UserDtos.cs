@@ -32,4 +32,7 @@ public class UserAccessDto
     public SupplierAccess SupplierAccess { get; set; }
 
     public bool CanUseItems { get; set; }
+
+    [EnumDataType(typeof(PurchaseOrderAccess))]
+    public PurchaseOrderAccess PurchaseOrderAccess { get; set; }
 }

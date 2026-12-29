@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { Alerts } from '../../alerts';
 import { TextKey } from '../../i18n/texts';
@@ -50,7 +51,7 @@ export class ItemList implements OnInit {
         this.alerts.success('itemDeleted', item.name);
         this.notifications.add('itemDeleted', item.name);
       },
-      error: () => this.alerts.error('deleteError', item.name),
+      error: (e: HttpErrorResponse) => this.alerts.error(e.status === 409 ? 'inUseError' : 'deleteError', item.name),
     });
   }
 }

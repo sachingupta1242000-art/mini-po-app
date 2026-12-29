@@ -1,0 +1,132 @@
+@if (error(); as key) {
+  <p class="error" role="alert">{{ key | t }}</p>
+  <a class="button" routerLink="/purchase-orders">{{ 'backToOrders' | t }}</a>
+} @else if (order(); as order) {
+  <div class="top no-print">
+    <a class="back" routerLink="/purchase-orders">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      {{ 'purchaseOrders' | t }}
+    </a>
+
+    <div class="buttons">
+      @if (order.canDecide) {
+        <button class="primary" type="button" [disabled]="busy()" (click)="approve()">{{ 'approve' | t }}</button>
+        <button class="danger" type="button" [disabled]="busy()" (click)="reject()">{{ 'reject' | t }}</button>
+      }
+      @if (order.canEdit) {
+        <button class="primary" type="button" [disabled]="busy()" (click)="submit()">{{ 'submitOrder' | t }}</button>
+        <a class="button" [routerLink]="['/purchase-orders', order.id, 'edit']">{{ 'edit' | t }}</a>
+        <button class="danger" type="button" [disabled]="busy()" (click)="remove(order)">{{ 'delete' | t }}</button>
+      }
+      @if (order.canWithdraw) {
+        <button type="button" [disabled]="busy()" (click)="withdraw()">{{ 'withdraw' | t }}</button>
+      }
+      <button type="button" (click)="print()">{{ 'print' | t }}</button>
+    </div>
+  </div>
+
+  <article class="card">
+    <header>
+      <div class="company">
+        @if (auth.user()?.logoUrl; as url) {
+          <img [src]="url" alt="">
+        }
+        <strong>{{ auth.user()?.companyName }}</strong>
+      </div>
+      <div class="title">
+        <h1>{{ orderName(order.number) }}</h1>
+        <span class="status {{ order.status }}">{{ statusTexts[order.status] | t }}</span>
+      </div>
+    </header>
+
+    <div class="info">
+      <div>
+        <span class="muted">{{ 'supplier' | t }}</span>
+        <strong>{{ order.supplier.name }}</strong>
+        <span>{{ order.supplier.phone }}{{ order.supplier.city ? ', ' + order.supplier.city : '' }}</span>
+        @if (order.supplier.gstNumber) {
+          <span>{{ 'gstNumber' | t }}: {{ order.supplier.gstNumber }}</span>
+        }
+      </div>
+      <div>
+        <span class="muted">{{ 'date' | t }}</span>
+        <strong>{{ order.date | date: 'dd/MM/yyyy' }}</strong>
+      </div>
+      <div>
+        <span class="muted">{{ 'createdBy' | t }}</span>
+        <strong>{{ order.ownerName }}</strong>
+      </div>
+    </div>
+
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ 'code' | t }}</th>
+            <th>{{ 'item' | t }}</th>
+            <th class="number">{{ 'quantity' | t }}</th>
+            <th>{{ 'unit' | t }}</th>
+            <th class="number">{{ 'rate' | t }}</th>
+            <th class="number">{{ 'gstPercent' | t }}</th>
+            <th class="number">{{ 'amount' | t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of order.lines; track $index) {
+            <tr>
+              <td>{{ line.itemCode }}</td>
+              <td class="name">{{ line.itemName }}</td>
+              <td class="number">{{ line.quantity | number: '1.0-3' : 'en-IN' }}</td>
+              <td>{{ line.unit }}</td>
+              <td class="number">{{ line.rate | number: '1.2-2' : 'en-IN' }}</td>
+              <td class="number">{{ line.gstPercent | number: '1.0-2' }}</td>
+              <td class="number">{{ line.amount | number: '1.2-2' : 'en-IN' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="below">
+      <div class="notes">
+        @if (order.notes) {
+          <span class="muted">{{ 'notes' | t }}</span>
+          <p>{{ order.notes }}</p>
+        }
+      </div>
+      <dl>
+        <dt>{{ 'subTotal' | t }}</dt>
+        <dd>{{ order.subTotal | number: '1.2-2' : 'en-IN' }}</dd>
+        <dt>{{ 'gst' | t }}</dt>
+        <dd>{{ order.gstTotal | number: '1.2-2' : 'en-IN' }}</dd>
+        <dt class="total">{{ 'total' | t }}</dt>
+        <dd class="total">{{ order.total | number: '1.2-2' : 'en-IN' }}</dd>
+      </dl>
+    </div>
+
+    @if (order.approvals.length) {
+      <section>
+        <h2>{{ 'approvals' | t }}</h2>
+        <ol>
+          @for (approval of order.approvals; track approval.step) {
+            <li>
+              <span class="step">{{ approval.step }}</span>
+              <div>
+                <strong>{{ approval.approverName }}</strong>
+                @if (approval.decidedAt) {
+                  <span class="muted">{{ approval.decidedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+                }
+                @if (approval.comment) {
+                  <span class="comment">{{ approval.comment }}</span>
+                }
+              </div>
+              <span class="status {{ approval.status }}">{{ statusTexts[approval.status] | t }}</span>
+            </li>
+          }
+        </ol>
+      </section>
+    }
+  </article>
+} @else {
+  <p>{{ 'loading' | t }}</p>
+}

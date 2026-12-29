@@ -7,6 +7,7 @@ public static class ClaimsPrincipalExtensions
     public const string CompanyIdClaim = "CompanyId";
     public const string SupplierAccessClaim = "SupplierAccess";
     public const string ItemsClaim = "CanUseItems";
+    public const string PurchaseOrderAccessClaim = "PurchaseOrderAccess";
 
     // Login user ki Id cookie se nikalta hai. Login na ho to null.
     public static int? GetUserId(this ClaimsPrincipal principal) =>
@@ -20,4 +21,9 @@ public static class ClaimsPrincipalExtensions
         Enum.TryParse<SupplierAccess>(principal.FindFirstValue(SupplierAccessClaim), out var access)
             ? access
             : SupplierAccess.None;
+
+    public static PurchaseOrderAccess GetPurchaseOrderAccess(this ClaimsPrincipal principal) =>
+        Enum.TryParse<PurchaseOrderAccess>(principal.FindFirstValue(PurchaseOrderAccessClaim), out var access)
+            ? access
+            : PurchaseOrderAccess.None;
 }

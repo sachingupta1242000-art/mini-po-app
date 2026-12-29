@@ -43,7 +43,10 @@ builder.Services.AddAuthorizationBuilder()
     .AddPolicy(Policies.Suppliers, policy => policy.RequireClaim(
         ClaimsPrincipalExtensions.SupplierAccessClaim, nameof(SupplierAccess.Own), nameof(SupplierAccess.All)))
     .AddPolicy(Policies.Items, policy => policy.RequireClaim(
-        ClaimsPrincipalExtensions.ItemsClaim, bool.TrueString));
+        ClaimsPrincipalExtensions.ItemsClaim, bool.TrueString))
+    .AddPolicy(Policies.PurchaseOrders, policy => policy.RequireClaim(
+        ClaimsPrincipalExtensions.PurchaseOrderAccessClaim,
+        nameof(PurchaseOrderAccess.Own), nameof(PurchaseOrderAccess.All)));
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

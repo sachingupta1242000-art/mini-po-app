@@ -1,0 +1,44 @@
+@if (error(); as key) {
+  <p class="error" role="alert">{{ key | t }}</p>
+} @else {
+  <div class="card box">
+    <ol>
+      @for (approver of chain(); track approver.userId; let i = $index, first = $first, last = $last) {
+        <li>
+          <span class="step">{{ i + 1 }}</span>
+          <strong>{{ approver.fullName }}</strong>
+          @if (!approver.isActive) {
+            <span class="status Rejected">{{ 'inactive' | t }}</span>
+          }
+          <span class="buttons">
+            <button type="button" [disabled]="busy() || first" [title]="'moveUp' | t" [attr.aria-label]="('moveUp' | t) + ': ' + approver.fullName" (click)="move(i, -1)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
+            </button>
+            <button type="button" [disabled]="busy() || last" [title]="'moveDown' | t" [attr.aria-label]="('moveDown' | t) + ': ' + approver.fullName" (click)="move(i, 1)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+            <button class="remove" type="button" [disabled]="busy()" [title]="'remove' | t" [attr.aria-label]="('remove' | t) + ': ' + approver.fullName" (click)="remove(i)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          </span>
+        </li>
+      } @empty {
+        <li class="muted">{{ (busy() ? 'loading' : 'chainEmpty') | t }}</li>
+      }
+    </ol>
+
+    @if (available().length) {
+      <div class="add">
+        <select #box [attr.aria-label]="'chooseApprover' | t">
+          @for (user of available(); track user.id) {
+            <option [value]="user.id">{{ user.fullName }}</option>
+          }
+        </select>
+        <button type="button" [disabled]="busy()" (click)="add(+box.value)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          {{ 'addApprover' | t }}
+        </button>
+      </div>
+    }
+  </div>
+}

@@ -114,6 +114,9 @@ public class SuppliersController(AppDbContext db) : ControllerBase
         var supplier = await EditableSuppliers.Where(s => s.Id == id).FirstOrDefaultAsync();
         if (supplier is null) return NotFound();
 
+        // PO mein use ho chuka supplier delete nahi hota, use Inactive kar sakte hain
+        if (await db.PurchaseOrders.AnyAsync(p => p.SupplierId == id)) return Conflict();
+
         db.Suppliers.Remove(supplier);
         await db.SaveChangesAsync();
 

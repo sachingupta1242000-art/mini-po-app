@@ -22,7 +22,7 @@ public static class LoginCheck
         var user = await db.Users
             .Where(u => u.Id == userId && u.IsActive && u.Role == role && u.CompanyId == companyId &&
                         (u.Role == Roles.SuperAdmin || u.Company!.IsActive))
-            .Select(u => new { u.SupplierAccess, u.CanUseItems })
+            .Select(u => new { u.SupplierAccess, u.CanUseItems, u.PurchaseOrderAccess })
             .FirstOrDefaultAsync();
 
         if (user is null)
@@ -35,6 +35,7 @@ public static class LoginCheck
         var identity = (ClaimsIdentity)principal.Identity!;
         SetClaim(identity, ClaimsPrincipalExtensions.SupplierAccessClaim, SuppliersFor(role, user.SupplierAccess).ToString());
         SetClaim(identity, ClaimsPrincipalExtensions.ItemsClaim, ItemsFor(role, user.CanUseItems).ToString());
+        SetClaim(identity, ClaimsPrincipalExtensions.PurchaseOrderAccessClaim, PurchaseOrdersFor(role, user.PurchaseOrderAccess).ToString());
     }
 
     // Admin ko hamesha poora access, Super Admin ko company ka data kabhi nahi
@@ -43,6 +44,13 @@ public static class LoginCheck
         Roles.Admin => SupplierAccess.All,
         Roles.User => chosen,
         _ => SupplierAccess.None
+    };
+
+    public static PurchaseOrderAccess PurchaseOrdersFor(string? role, PurchaseOrderAccess chosen) => role switch
+    {
+        Roles.Admin => PurchaseOrderAccess.All,
+        Roles.User => chosen,
+        _ => PurchaseOrderAccess.None
     };
 
     public static bool ItemsFor(string? role, bool chosen) =>

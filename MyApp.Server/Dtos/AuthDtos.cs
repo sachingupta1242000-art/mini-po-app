@@ -10,7 +10,8 @@ public record UserDto(
     string Role,
     bool IsActive,
     SupplierAccess SupplierAccess,
-    bool CanUseItems);
+    bool CanUseItems,
+    PurchaseOrderAccess PurchaseOrderAccess);
 
 // Login kiya hua user. Super Admin ki CompanyName null hoti hai.
 public record SessionDto(
@@ -22,6 +23,9 @@ public record SessionDto(
     string? LogoUrl,
     SupplierAccess SupplierAccess,
     bool CanUseItems,
+    PurchaseOrderAccess PurchaseOrderAccess,
+    bool IsApprover,
+    int PendingApprovals,
     string? Theme);
 
 // SetupNeeded = abhi koi Super Admin nahi bana hai

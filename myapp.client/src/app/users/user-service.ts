@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { SupplierAccess } from '../auth/auth';
+import { DataAccess } from '../auth/auth';
 
 // Company Admin sirf Admin aur User bana sakta hai
 export interface User {
@@ -9,11 +9,12 @@ export interface User {
   fullName: string;
   role: 'Admin' | 'User';
   isActive: boolean;
-  supplierAccess: SupplierAccess;
+  supplierAccess: DataAccess;
   canUseItems: boolean;
+  purchaseOrderAccess: DataAccess;
 }
 
-export type UserAccess = Pick<User, 'supplierAccess' | 'canUseItems'>;
+export type UserAccess = Pick<User, 'supplierAccess' | 'canUseItems' | 'purchaseOrderAccess'>;
 
 export interface CreateUser {
   fullName: string;

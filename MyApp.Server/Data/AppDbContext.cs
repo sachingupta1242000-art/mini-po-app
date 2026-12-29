@@ -12,6 +12,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, CurrentUser cu
     public DbSet<Supplier> Suppliers => Set<Supplier>();
     public DbSet<Item> Items => Set<Item>();
     public DbSet<Unit> Units => Set<Unit>();
+    public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
+    public DbSet<ApprovalStep> ApprovalSteps => Set<ApprovalStep>();
     public DbSet<AppUser> Users => Set<AppUser>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -73,6 +75,52 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, CurrentUser cu
             unit.HasOne<Company>().WithMany().HasForeignKey(u => u.CompanyId).OnDelete(DeleteBehavior.Restrict);
             unit.Property(u => u.Name).HasMaxLength(10);
             unit.HasIndex(u => new { u.CompanyId, u.Name }).IsUnique();
+        });
+
+        modelBuilder.Entity<PurchaseOrder>(order =>
+        {
+            order.HasQueryFilter(p => p.CompanyId == CurrentCompanyId);
+
+            order.HasOne<Company>().WithMany().HasForeignKey(p => p.CompanyId).OnDelete(DeleteBehavior.Restrict);
+            order.HasOne<Supplier>().WithMany().HasForeignKey(p => p.SupplierId).OnDelete(DeleteBehavior.Restrict);
+            order.HasOne<AppUser>().WithMany().HasForeignKey(p => p.OwnerId).OnDelete(DeleteBehavior.Restrict);
+            order.HasOne<AppUser>().WithMany().HasForeignKey(p => p.CurrentApproverId).OnDelete(DeleteBehavior.Restrict);
+
+            // PO delete ho to uski lines aur approvals bhi
+            order.HasMany(p => p.Lines).WithOne().HasForeignKey(l => l.PurchaseOrderId).OnDelete(DeleteBehavior.Cascade);
+            order.HasMany(p => p.Approvals).WithOne().HasForeignKey(a => a.PurchaseOrderId).OnDelete(DeleteBehavior.Cascade);
+
+            order.Property(p => p.Notes).HasMaxLength(500);
+            order.Property(p => p.SubTotal).HasPrecision(18, 2);
+            order.Property(p => p.GstTotal).HasPrecision(18, 2);
+            order.Property(p => p.Total).HasPrecision(18, 2);
+            order.HasIndex(p => new { p.CompanyId, p.Number }).IsUnique();
+        });
+
+        modelBuilder.Entity<PurchaseOrderLine>(line =>
+        {
+            line.HasOne<Item>().WithMany().HasForeignKey(l => l.ItemId).OnDelete(DeleteBehavior.Restrict);
+            line.Property(l => l.ItemCode).HasMaxLength(30);
+            line.Property(l => l.ItemName).HasMaxLength(150);
+            line.Property(l => l.Unit).HasMaxLength(10);
+            line.Property(l => l.Quantity).HasPrecision(18, 3);
+            line.Property(l => l.Rate).HasPrecision(18, 2);
+            line.Property(l => l.GstPercent).HasPrecision(5, 2);
+            line.Property(l => l.Amount).HasPrecision(18, 2);
+            line.Property(l => l.GstAmount).HasPrecision(18, 2);
+        });
+
+        modelBuilder.Entity<PurchaseOrderApproval>(approval =>
+        {
+            approval.HasOne<AppUser>().WithMany().HasForeignKey(a => a.ApproverId).OnDelete(DeleteBehavior.Restrict);
+            approval.Property(a => a.Comment).HasMaxLength(200);
+        });
+
+        modelBuilder.Entity<ApprovalStep>(step =>
+        {
+            step.HasQueryFilter(s => s.CompanyId == CurrentCompanyId);
+            step.HasOne<Company>().WithMany().HasForeignKey(s => s.CompanyId).OnDelete(DeleteBehavior.Restrict);
+            step.HasOne<AppUser>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<AppUser>(user =>

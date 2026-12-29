@@ -41,6 +41,7 @@
               <th>{{ 'role' | t }}</th>
               <th>{{ 'suppliers' | t }}</th>
               <th>{{ 'items' | t }}</th>
+              <th>{{ 'purchaseOrders' | t }}</th>
             </tr>
           </thead>
           <tbody>
@@ -51,11 +52,12 @@
                   <td>{{ 'roleAdmin' | t }}</td>
                   <td>{{ 'fullAccess' | t }}</td>
                   <td>{{ 'fullAccess' | t }}</td>
+                  <td>{{ 'fullAccess' | t }}</td>
                 } @else {
                   <td>{{ 'roleUser' | t }}</td>
                   <td>
-                    <select #box [attr.aria-label]="('suppliers' | t) + ': ' + user.fullName" [disabled]="savingId() === user.id" (change)="setSuppliers(user, box)">
-                      @for (option of accessOptions; track option.value) {
+                    <select #box [attr.aria-label]="('suppliers' | t) + ': ' + user.fullName" [disabled]="savingId() === user.id" (change)="setAccess(user, 'supplierAccess', box)">
+                      @for (option of supplierOptions; track option.value) {
                         <option [value]="option.value" [selected]="option.value === user.supplierAccess">{{ option.text | t }}</option>
                       }
                     </select>
@@ -67,6 +69,13 @@
                       {{ (user.canUseItems ? 'allowed' : 'accessNone') | t }}
                     </button>
                   </td>
+                  <td>
+                    <select #orderBox [attr.aria-label]="('purchaseOrders' | t) + ': ' + user.fullName" [disabled]="savingId() === user.id" (change)="setAccess(user, 'purchaseOrderAccess', orderBox)">
+                      @for (option of orderOptions; track option.value) {
+                        <option [value]="option.value" [selected]="option.value === user.purchaseOrderAccess">{{ option.text | t }}</option>
+                      }
+                    </select>
+                  </td>
                 }
               </tr>
             }
@@ -75,4 +84,12 @@
       </div>
     }
   </section>
+
+  @if (!loading() && !error()) {
+    <section>
+      <h2>{{ 'approvalChain' | t }}</h2>
+      <p class="muted">{{ 'approvalChainHint' | t }}</p>
+      <app-approval-chain [users]="users()" />
+    </section>
+  }
 }

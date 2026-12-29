@@ -20,6 +20,15 @@
           {{ 'items' | t }}
         </a>
       }
+      @if (can.orders(user)) {
+        <a routerLink="/purchase-orders" routerLinkActive="active">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5" /></svg>
+          {{ 'purchaseOrders' | t }}
+          @if (user.pendingApprovals; as count) {
+            <span class="count" [title]="'waitingForMe' | t">{{ count }}</span>
+          }
+        </a>
+      }
       @if (can.users(user)) {
         <a routerLink="/users" routerLinkActive="active">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2 20c.5-4 3-6 7-6s6.5 2 7 6M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.5c2.3.8 3.7 2.6 4 5.5" /></svg>

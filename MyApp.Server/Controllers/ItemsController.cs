@@ -86,6 +86,9 @@ public class ItemsController(AppDbContext db, UnitCatalog units) : ControllerBas
         var item = await db.Items.Where(i => i.Id == id).FirstOrDefaultAsync();
         if (item is null) return NotFound();
 
+        // PO mein use ho chuka item delete nahi hota, use Inactive kar sakte hain
+        if (await db.PurchaseOrders.AnyAsync(p => p.Lines.Any(l => l.ItemId == id))) return Conflict();
+
         db.Items.Remove(item);
         await db.SaveChangesAsync();
 

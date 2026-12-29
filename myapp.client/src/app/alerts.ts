@@ -31,7 +31,7 @@ export class Alerts {
   }
 
   // Chhota popup jisme user ek text likhta hai. Cancel kare to null.
-  async askText(title: TextKey, hint: TextKey, invalid: TextKey, maxLength: number): Promise<string | null> {
+  async askText(title: TextKey, hint: TextKey, invalid: TextKey, maxLength: number, button: TextKey = 'save'): Promise<string | null> {
     const result = await Swal.fire({
       title: this.translator.text(title),
       input: 'text',
@@ -39,7 +39,7 @@ export class Alerts {
       inputAttributes: { maxlength: String(maxLength), 'aria-label': this.translator.text(title) },
       inputValidator: (value) => (value.trim() ? null : this.translator.text(invalid)),
       showCancelButton: true,
-      confirmButtonText: this.translator.text('save'),
+      confirmButtonText: this.translator.text(button),
       cancelButtonText: this.translator.text('cancel'),
       confirmButtonColor: 'var(--primary)',
     });

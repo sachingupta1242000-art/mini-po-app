@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { Alerts } from '../../alerts';
 import { Auth } from '../../auth/auth';
@@ -53,7 +54,7 @@ export class SupplierList implements OnInit {
         this.alerts.success('supplierDeleted', supplier.name);
         this.notifications.add('supplierDeleted', supplier.name);
       },
-      error: () => this.alerts.error('deleteError', supplier.name),
+      error: (e: HttpErrorResponse) => this.alerts.error(e.status === 409 ? 'inUseError' : 'deleteError', supplier.name),
     });
   }
 }

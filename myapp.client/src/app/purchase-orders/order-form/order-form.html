@@ -1,0 +1,114 @@
+<h1>{{ (id ? 'editOrder' : 'addOrder') | t }}</h1>
+<p class="muted">{{ 'requiredHint' | t }}</p>
+
+@if (error(); as key) {
+  <p class="error" role="alert">{{ key | t }}</p>
+  <a class="button" routerLink="/purchase-orders">{{ 'backToOrders' | t }}</a>
+} @else if (!ready()) {
+  <p>{{ 'loading' | t }}</p>
+} @else {
+  @if (!options().suppliers.length) {
+    <p class="notice">{{ 'noSupplierOption' | t }}</p>
+  }
+  @if (!options().items.length) {
+    <p class="notice">{{ 'noItemOption' | t }}</p>
+  }
+
+  <form class="card" [formGroup]="form" (ngSubmit)="save()">
+    <div class="fields">
+      <div class="field">
+        <label for="supplierId">{{ 'supplier' | t }} *</label>
+        <select id="supplierId" formControlName="supplierId" [attr.aria-invalid]="form.controls.supplierId.invalid && form.controls.supplierId.touched">
+          <option [ngValue]="0">{{ 'chooseSupplier' | t }}</option>
+          @for (supplier of options().suppliers; track supplier.id) {
+            <option [ngValue]="supplier.id">{{ supplier.name }}</option>
+          }
+        </select>
+        @if (form.controls.supplierId.invalid && form.controls.supplierId.touched) {
+          <small class="error">{{ 'requiredError' | t }}</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="date">{{ 'date' | t }} *</label>
+        <input id="date" type="date" formControlName="date" [attr.aria-invalid]="form.controls.date.invalid && form.controls.date.touched">
+        @if (form.controls.date.invalid && form.controls.date.touched) {
+          <small class="error">{{ 'requiredError' | t }}</small>
+        }
+      </div>
+    </div>
+
+    <div class="lines" formArrayName="lines">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ 'item' | t }} *</th>
+            <th>{{ 'quantity' | t }} *</th>
+            <th>{{ 'unit' | t }}</th>
+            <th>{{ 'rate' | t }} *</th>
+            <th class="number">{{ 'gstPercent' | t }}</th>
+            <th class="number">{{ 'amount' | t }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of lines.controls; track line; let i = $index) {
+            <tr [formGroupName]="i">
+              <td>
+                <select class="item" formControlName="itemId" [attr.aria-label]="('item' | t) + ' ' + (i + 1)" [attr.aria-invalid]="line.controls.itemId.invalid && line.touched" (change)="fillRate(i)">
+                  <option [ngValue]="0">{{ 'chooseItem' | t }}</option>
+                  @for (option of options().items; track option.id) {
+                    <option [ngValue]="option.id">{{ option.code }} - {{ option.name }}</option>
+                  }
+                </select>
+              </td>
+              <td><input class="small" type="number" min="0" step="any" formControlName="quantity" [attr.aria-label]="('quantity' | t) + ' ' + (i + 1)" [attr.aria-invalid]="line.controls.quantity.invalid && line.touched"></td>
+              <td>{{ item(i)?.unit || '-' }}</td>
+              <td><input class="small" type="number" min="0" step="any" formControlName="rate" [attr.aria-label]="('rate' | t) + ' ' + (i + 1)" [attr.aria-invalid]="line.controls.rate.invalid && line.touched"></td>
+              <td class="number">{{ item(i)?.gstPercent ?? '-' }}</td>
+              <td class="number">{{ amount(i) | number: '1.2-2' : 'en-IN' }}</td>
+              <td>
+                <button class="remove" type="button" [disabled]="lines.length === 1" [title]="'remove' | t" [attr.aria-label]="('remove' | t) + ' ' + (i + 1)" (click)="removeLine(i)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (lines.invalid && lines.touched) {
+      <p class="line-error error" role="alert">{{ 'lineError' | t }}</p>
+    }
+
+    <div class="below">
+      <div class="left">
+        <button type="button" [disabled]="lines.length >= 50" (click)="addLine()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          {{ 'addLine' | t }}
+        </button>
+
+        <div class="field">
+          <label for="notes">{{ 'notes' | t }}</label>
+          <textarea id="notes" rows="3" maxlength="500" formControlName="notes"></textarea>
+        </div>
+      </div>
+
+      @let sum = totals();
+      <dl>
+        <dt>{{ 'subTotal' | t }}</dt>
+        <dd>{{ sum.subTotal | number: '1.2-2' : 'en-IN' }}</dd>
+        <dt>{{ 'gst' | t }}</dt>
+        <dd>{{ sum.gst | number: '1.2-2' : 'en-IN' }}</dd>
+        <dt class="total">{{ 'total' | t }}</dt>
+        <dd class="total">{{ sum.total | number: '1.2-2' : 'en-IN' }}</dd>
+      </dl>
+    </div>
+
+    <div class="buttons">
+      <button class="primary" type="submit" [disabled]="saving()">{{ (saving() ? 'saving' : 'save') | t }}</button>
+      <a class="button" [routerLink]="id ? ['/purchase-orders', id] : '/purchase-orders'">{{ 'cancel' | t }}</a>
+    </div>
+  </form>
+}

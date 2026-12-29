@@ -173,3 +173,54 @@ svg {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* PO ka status, list aur view dono mein */
+.status {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.status.Draft,
+.status.Pending {
+  color: #4f5a56;
+  background: #e9edeb;
+}
+
+.status.Submitted {
+  color: #7a4b00;
+  background: #fdf0d5;
+}
+
+.status.Approved {
+  color: #17613f;
+  background: #dff3e8;
+}
+
+.status.Rejected {
+  color: var(--danger);
+  background: var(--danger-light);
+}
+
+/* Print mein sirf PO aaye, menu aur buttons nahi */
+@media print {
+  aside,
+  app-header,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+
+  .card {
+    border: 0;
+  }
+}

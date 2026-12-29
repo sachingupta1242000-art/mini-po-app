@@ -18,6 +18,7 @@ public class AppUser
     // Admin Settings page se tay karta hai. Sirf User role par lagta hai, Admin ko sab dikhta hai.
     public SupplierAccess SupplierAccess { get; set; }
     public bool CanUseItems { get; set; } = true;
+    public PurchaseOrderAccess PurchaseOrderAccess { get; set; }
 
     // User ki chuni hui color theme. Null = default (green).
     public string? Theme { get; set; }

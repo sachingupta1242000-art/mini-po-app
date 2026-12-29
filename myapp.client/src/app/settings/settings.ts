@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { Alerts } from '../alerts';
-import { Auth, SupplierAccess, can } from '../auth/auth';
+import { Auth, DataAccess, can } from '../auth/auth';
 import { TextKey } from '../i18n/texts';
 import { User, UserAccess, UserService } from '../users/user-service';
 import { ThemeId, ThemeService, themes } from './theme';
@@ -22,10 +22,15 @@ export class Settings implements OnInit {
   readonly theme = inject(ThemeService);
 
   readonly themes = themes;
-  readonly accessOptions: { value: SupplierAccess; text: TextKey }[] = [
+  readonly supplierOptions: { value: DataAccess; text: TextKey }[] = [
     { value: 'None', text: 'accessNone' },
     { value: 'Own', text: 'accessOwn' },
     { value: 'All', text: 'accessAll' },
+  ];
+  readonly orderOptions: { value: DataAccess; text: TextKey }[] = [
+    { value: 'None', text: 'accessNone' },
+    { value: 'Own', text: 'accessOwnOrders' },
+    { value: 'All', text: 'accessAllOrders' },
   ];
 
   private readonly me = inject(Auth).user();
@@ -65,17 +70,18 @@ export class Settings implements OnInit {
     });
   }
 
-  setSuppliers(user: User, select: HTMLSelectElement) {
-    const supplierAccess = select.value as SupplierAccess;
+  setAccess(user: User, field: 'supplierAccess' | 'purchaseOrderAccess', select: HTMLSelectElement) {
     // Save na ho to dropdown purani value par wapas
-    this.saveAccess(user, { supplierAccess, canUseItems: user.canUseItems }, () => (select.value = user.supplierAccess));
+    this.saveAccess(user, { [field]: select.value as DataAccess }, () => (select.value = user[field]));
   }
 
   toggleItems(user: User) {
-    this.saveAccess(user, { supplierAccess: user.supplierAccess, canUseItems: !user.canUseItems });
+    this.saveAccess(user, { canUseItems: !user.canUseItems });
   }
 
-  private saveAccess(user: User, access: UserAccess, undo?: () => void) {
+  private saveAccess(user: User, change: Partial<UserAccess>, undo?: () => void) {
+    const { supplierAccess, canUseItems, purchaseOrderAccess } = user;
+    const access: UserAccess = { supplierAccess, canUseItems, purchaseOrderAccess, ...change };
     this.savingId.set(user.id);
     this.userService.updateAccess(user.id, access).subscribe({
       next: () => {

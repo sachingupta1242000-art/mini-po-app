@@ -15,6 +15,10 @@ import { LanguageSelect } from './i18n/language-select';
 import { TranslatePipe } from './i18n/translator';
 import { ItemForm } from './items/item-form/item-form';
 import { ItemList } from './items/item-list/item-list';
+import { OrderForm } from './purchase-orders/order-form/order-form';
+import { OrderList } from './purchase-orders/order-list/order-list';
+import { OrderView } from './purchase-orders/order-view/order-view';
+import { ApprovalChain } from './settings/approval-chain/approval-chain';
 import { Settings } from './settings/settings';
 import { SupplierForm } from './suppliers/supplier-form/supplier-form';
 import { SupplierList } from './suppliers/supplier-list/supplier-list';
@@ -28,6 +32,7 @@ registerLocaleData(localeEnIn);
 @NgModule({
   declarations: [
     App,
+    ApprovalChain,
     CompanyForm,
     CompanyList,
     Header,
@@ -35,6 +40,9 @@ registerLocaleData(localeEnIn);
     ItemList,
     LanguageSelect,
     Login,
+    OrderForm,
+    OrderList,
+    OrderView,
     Settings,
     SupplierForm,
     SupplierList,

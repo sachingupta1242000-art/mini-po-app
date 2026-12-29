@@ -23,19 +23,25 @@ export interface SessionUser {
   role: Role;
   companyName: string | null;
   logoUrl: string | null;
-  supplierAccess: SupplierAccess;
+  supplierAccess: DataAccess;
   canUseItems: boolean;
+  purchaseOrderAccess: DataAccess;
+  isApprover: boolean;
+  pendingApprovals: number;
   theme: string | null;
 }
 
 // Own: sirf apne, All: company ke saare dekh sakta hai, None: page band
-export type SupplierAccess = 'Own' | 'All' | 'None';
+export type DataAccess = 'Own' | 'All' | 'None';
 
 // Kaun sa page kise dikhega. Menu aur route guard dono yahi use karte hain.
 export const can = {
   companies: (user: SessionUser) => user.role === 'SuperAdmin',
   suppliers: (user: SessionUser) => user.supplierAccess !== 'None',
   items: (user: SessionUser) => user.canUseItems,
+  createOrders: (user: SessionUser) => user.purchaseOrderAccess !== 'None',
+  // Approver ko list dikhti hai, chahe wo khud PO na bana sake
+  orders: (user: SessionUser) => user.purchaseOrderAccess !== 'None' || user.isApprover,
   users: (user: SessionUser) => user.role === 'Admin',
   everyone: () => true,
 };
@@ -62,7 +68,8 @@ export class Auth {
     if (!user) return '/login';
     if (can.companies(user)) return '/companies';
     if (can.suppliers(user)) return '/suppliers';
-    return can.items(user) ? '/items' : '/settings';
+    if (can.items(user)) return '/items';
+    return can.orders(user) ? '/purchase-orders' : '/settings';
   }
 
   private setUser(user: SessionUser) {

@@ -25,7 +25,8 @@ public class UsersController(AppDbContext db, IPasswordHasher<AppUser> hasher) :
     }
 
     private static readonly Expression<Func<AppUser, UserDto>> ToDto = u =>
-        new UserDto(u.Id, u.Username, u.FullName, u.Role, u.IsActive, u.SupplierAccess, u.CanUseItems);
+        new UserDto(u.Id, u.Username, u.FullName, u.Role, u.IsActive, u.SupplierAccess, u.CanUseItems,
+            u.PurchaseOrderAccess);
 
     // GET api/users
     [HttpGet]
@@ -96,6 +97,7 @@ public class UsersController(AppDbContext db, IPasswordHasher<AppUser> hasher) :
 
         user.SupplierAccess = dto.SupplierAccess;
         user.CanUseItems = dto.CanUseItems;
+        user.PurchaseOrderAccess = dto.PurchaseOrderAccess;
         await db.SaveChangesAsync();
 
         return NoContent();

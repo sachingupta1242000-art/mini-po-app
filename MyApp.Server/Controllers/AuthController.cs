@@ -109,7 +109,11 @@ public class AuthController(AppDbContext db, IPasswordHasher<AppUser> hasher) : 
         }
 
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-        await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
+        var principal = new ClaimsPrincipal(identity);
+        await HttpContext.SignInAsync(principal);
+
+        // Isi request mein company ka filter chale, iske liye user abhi se set karna padta hai
+        HttpContext.User = principal;
 
         return await ToDto(user);
     }
@@ -121,10 +125,18 @@ public class AuthController(AppDbContext db, IPasswordHasher<AppUser> hasher) : 
             .Select(l => "/api/companies/" + l.CompanyId + "/logo?v=" + l.Version)
             .FirstOrDefaultAsync();
 
+        // Chain mein ho, ya kisi PO par approver raha ho
+        var isApprover = await db.ApprovalSteps.AnyAsync(s => s.UserId == user.Id) ||
+                         await db.PurchaseOrders.AnyAsync(p => p.Approvals.Any(a => a.ApproverId == user.Id));
+        var pending = await db.PurchaseOrders.CountAsync(p => p.CurrentApproverId == user.Id);
+
         return new SessionDto(
             user.Id, user.Username, user.FullName, user.Role, user.Company?.Name, logoUrl,
             LoginCheck.SuppliersFor(user.Role, user.SupplierAccess),
             LoginCheck.ItemsFor(user.Role, user.CanUseItems),
+            LoginCheck.PurchaseOrdersFor(user.Role, user.PurchaseOrderAccess),
+            isApprover,
+            pending,
             user.Theme);
     }
 }
